@@ -1,0 +1,25 @@
+{
+  "sliders": [
+    {
+      "name": "Infection Rate",
+      "value": 0.0
+    },
+    {
+      "name": "Mortality Rate",
+      "value": 0.0
+    },
+    {
+      "name": "Recovery Rate",
+      "value": 0.0
+    },
+    {
+      "name": "Transmission",
+      "value": 0.0
+    },
+    {
+      "name": "Immunity",
+      "value": 0.0
+    }
+  ],
+  "timestamp": 21208
+}
