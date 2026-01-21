@@ -8,9 +8,9 @@ DARK_GREEN = (0,200,100)
 
 button_size = 200
 button_rect= pygame.Rect((constants.WIDTH - button_size) // 2,(constants.HEIGHT - button_size) // 2,button_size, button_size)
-screen = pygame.display.set_mode((constants.WIDTH, constants.HEIGHT))
+screen = pygame.display.set_mode((constants.WIDTH, constants.HEIGHT)) #create button
 def draw_launch_page():
-    screen.fill(BG)
+    screen.fill(constants.BG) #fill page with background colour
 
     # Draw Start Button
     pygame.draw.rect(screen, GREEN, button_rect)
@@ -26,3 +26,6 @@ def draw_launch_page():
 
     if button_rect.collidepoint(pygame.mouse.get_pos()):
         pygame.draw.rect(screen, (0, 180, 0), button_rect, 5) 
+
+
+draw_launch_page()

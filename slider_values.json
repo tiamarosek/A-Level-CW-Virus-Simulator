@@ -2,24 +2,36 @@
   "sliders": [
     {
       "name": "Infection Rate",
-      "value": 0.0
+      "value": 46.0
     },
     {
       "name": "Mortality Rate",
-      "value": 0.0
+      "value": 30.67
     },
     {
       "name": "Recovery Rate",
-      "value": 0.0
+      "value": 65.67
     },
     {
       "name": "Transmission",
-      "value": 0.0
+      "value": 57.33
     },
     {
       "name": "Immunity",
-      "value": 0.0
+      "value": 32.33
+    },
+    {
+      "name": "Incubation Period",
+      "value": 27.67
+    },
+    {
+      "name": "Virus Strength",
+      "value": 16.0
+    },
+    {
+      "name": "Spread Range",
+      "value": 7.67
     }
   ],
-  "timestamp": 21208
+  "timestamp": 24061
 }

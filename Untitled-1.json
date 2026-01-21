@@ -1,0 +1,13 @@
+{
+  "sliders": [
+    {
+      "name": "Infection Rate",
+      "value": 75.5
+    },
+    {
+      "name": "Mortality Rate",
+      "value": 25.0
+    }
+  ],
+  "timestamp": 123456789
+}

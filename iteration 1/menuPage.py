@@ -17,7 +17,7 @@ running = True
 clock = pg.time.Clock()
 
 class Button:
-    def __init__(self, txt, x_pos, y_pos, pWidth, pHeight, screen, colour, enabled=True):
+    def __init__(self, txt, x_pos, y_pos, pWidth, pHeight, screen, colour, enabled=True, no_hover=False):
         self.text = txt
         self.x_pos = x_pos
         self.y_pos = y_pos
@@ -27,6 +27,7 @@ class Button:
         self.base_colour = colour  # Store original color
         self.current_colour = colour  # Current display color
         self.enabled = enabled
+        self.no_hover = no_hover  # New parameter to disable hover effects
         self.button = pg.Rect(x_pos, y_pos, pWidth, pHeight)
         self.is_hovered = False
         self.is_clicked = False
@@ -41,7 +42,7 @@ class Button:
         mouse_pos = pg.mouse.get_pos()
         
         # Check if mouse is hovering over button
-        self.is_hovered = self.button.collidepoint(mouse_pos)
+        self.is_hovered = self.button.collidepoint(mouse_pos) and not self.no_hover
         
         # Update click timer
         if self.is_clicked:
@@ -50,11 +51,11 @@ class Button:
                 self.is_clicked = False
         
         # Determine current color based on state
-        if self.is_clicked:
-            # Clicked state - darker color
+        if self.is_clicked and not self.no_hover:
+            # Clicked state - darker color (only if hover is enabled)
             self.current_colour = self.darken_color(self.base_colour, 0.3)
-        elif self.is_hovered:
-            # Hovered state - lighter color
+        elif self.is_hovered and not self.no_hover:
+            # Hovered state - lighter color (only if hover is enabled)
             self.current_colour = self.lighten_color(self.base_colour, 0.2)
         else:
             # Normal state
@@ -85,13 +86,20 @@ class Button:
         # Draw button background with current color
         pg.draw.rect(self.screen, self.current_colour, self.button)
         
-        # Draw button border - thicker when hovered
-        border_width = 3 if self.is_hovered else 2
-        border_color = con.BLUE if self.is_hovered else con.BLACK
+        # Draw button border - thicker when hovered (if hover is enabled)
+        if self.no_hover:
+            border_width = 2
+            border_color = con.BLACK
+        else:
+            border_width = 3 if self.is_hovered else 2
+            border_color = con.BLUE if self.is_hovered else con.BLACK
         pg.draw.rect(self.screen, border_color, self.button, border_width)
         
-        # Render text - white when clicked for better contrast
-        text_color = con.WHITE if self.is_clicked else con.BLACK
+        # Render text - white when clicked for better contrast (only if hover is enabled)
+        if self.is_clicked and not self.no_hover:
+            text_color = con.WHITE
+        else:
+            text_color = con.BLACK
         text_surface = self.font.render(self.text, True, text_color)
         
         # Center text in button
@@ -103,8 +111,9 @@ class Button:
     def check_click(self, mouse_pos):
         """Check if button was clicked and return True if it was"""
         if self.button.collidepoint(mouse_pos) and self.enabled:
-            self.is_clicked = True
-            self.click_timer = 10  # Show clicked state for 10 frames
+            if not self.no_hover:  # Only show click effect if hover is enabled
+                self.is_clicked = True
+                self.click_timer = 10  # Show clicked state for 10 frames
             return True
         return False
 
@@ -116,7 +125,7 @@ start_y = 180
 # Create buttons list with different colors
 buttons = [
     Button('EXPLANATION', con.WIDTH//2 - 570, start_y, 
-           400, 500, menu_screen, con.WHITE),
+           400, 500, menu_screen, con.WHITE, no_hover=True),
     
     Button('HISTORIC VIRUS', 
            con.WIDTH//2 - 150, start_y + 80, 
@@ -128,7 +137,7 @@ buttons = [
     
     Button('INSTRUCTIONS', 
            con.WIDTH//2 + 170, start_y, 
-           400, 500, menu_screen, con.DARK_GREEN),
+           400, 500, menu_screen, con.DARK_GREEN, no_hover=True),
 ]
 
 while running:
@@ -145,18 +154,26 @@ while running:
                         print("Opening historic virus menu...")
                     elif btn.text == 'CUSTOM VIRUS':
                         print("Opening custom virus creator...")
-                    elif btn.text == 'INSTRUCTIONS':
-                        print("Showing instructions...")
-                    elif btn.text == 'EXPLANATION':
-                        print("Showing explanation...")
-
+                    
     # Fill background
     menu_screen.fill(con.BG)
     
-    # Draw title
-    title = FONT_LARGE.render('VIRUS SIMULATOR', True, con.BLUE)
-    title_x = con.WIDTH//2 - title.get_width()//2
-    menu_screen.blit(title, (title_x, title_pos_y))
+    # Create a bordered box for the title
+    title_text = FONT_LARGE.render('VIRUS SIMULATOR', True, con.BLUE)
+    title_width = title_text.get_width() + 80  # Add padding
+    title_height = title_text.get_height() + 30  # Add padding
+    title_box_x = con.WIDTH//2 - title_width//2
+    title_box_y = title_pos_y - 10
+    
+    # Draw title box with solid border
+    title_box = pg.Rect(title_box_x, title_box_y, title_width, title_height)
+    pg.draw.rect(menu_screen, con.WHITE, title_box)  # White background
+    pg.draw.rect(menu_screen, con.BLACK, title_box, 4)  # Thick solid border
+    
+    # Draw title text centered in the box
+    title_x = title_box_x + (title_width // 2) - (title_text.get_width() // 2)
+    title_y = title_box_y + (title_height // 2) - (title_text.get_height() // 2)
+    menu_screen.blit(title_text, (title_x, title_y))
     
     # Draw subtitle
     subtitle = FONT_MEDIUM.render('SELECT AN OPTION BELOW:', True, con.BLACK)
@@ -168,14 +185,9 @@ while running:
         btn.draw()
     
     # Add footer with instructions
-    footer = FONT_SMALL.render('Click buttons to select - X to close', True, con.BLACK)
+    footer = FONT_SMALL.render('Click buttons to select', True, con.BLACK)
     footer_x = con.WIDTH//2 - footer.get_width()//2
     menu_screen.blit(footer, (footer_x, con.HEIGHT - 50))
-    
-    # Optional: Show mouse position for debugging
-    # mouse_pos = pg.mouse.get_pos()
-    # mouse_text = FONT_SMALL.render(f"Mouse: {mouse_pos}", True, con.BLACK)
-    # menu_screen.blit(mouse_text, (10, 10))
     
     pg.display.update()
     clock.tick(60)
