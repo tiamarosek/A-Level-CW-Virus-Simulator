@@ -95,5 +95,3 @@ while running:
 
 pg.quit()
 sys.exit()
-
-

@@ -1,9 +1,4 @@
 import constants as con
-
-
-
-
-
 import sys
 import pygame as pg
 
@@ -13,13 +8,7 @@ pg.font.init()
 running = True
 clock = pg.time.Clock()
 
-screen = 'launch_page'
-
-
-
-
-
-
+current_page = 'launch_page'
 
 
 def draw_launch_page():
@@ -33,8 +22,8 @@ def draw_launch_page():
     screen.fill(con.BG)
 
     # Draw Start Button background
-    pg.draw.rect(screen, con.GREEN, launch_button_rect)
-    pg.draw.rect(screen, con.BLACK, launch_button_rect, 2)
+    pg.draw.rect(current_page, con.GREEN, launch_button_rect)
+    pg.draw.rect(current_page, con.BLACK, launch_button_rect, 2)
 
     # Calculate center of button for triangle
     cx = launch_button_rect.x + launch_button_rect.width // 2
@@ -49,11 +38,11 @@ def draw_launch_page():
     ]
 
     # Draw triangle
-    pg.draw.polygon(screen, con.DARK_GREEN, points)
+    pg.draw.polygon(current_page, con.DARK_GREEN, points)
 
     # Highlight button on hover
     if launch_button_rect.collidepoint(pg.mouse.get_pos()):
-        pg.draw.rect(screen, (0, 180, 0), launch_button_rect, 5)
+        pg.draw.rect(current_page, (0, 180, 0), launch_button_rect, 5)
 
 
 # Main game loop
@@ -82,21 +71,6 @@ def display_launch_page():
     # Update display
 
 #    pg.display.update()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
