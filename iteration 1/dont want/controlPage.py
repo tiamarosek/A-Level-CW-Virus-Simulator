@@ -1,6 +1,6 @@
 import pygame
 import sys
-import launchPage
+import launchPage_working
 import constants as con
 # Initialise pygame
 pygame.init()
@@ -21,8 +21,8 @@ while running:
 
         if event.type == pygame.MOUSEBUTTONDOWN: #if mouse clicked on run button, go to menu page
                 if current_page == "launch":
-                        launchPage.draw_launch_page()
-                        if launchPage.button_rect.collidepoint(event.pos):
+                        launchPage_working.draw_launch_page()
+                        if launchPage_working.button_rect.collidepoint(event.pos):
                             print('start clicked')
 
 
@@ -30,7 +30,7 @@ while running:
     
 
     if current_page == "launch":
-        launchPage.draw_launch_page() #if on launch page, display launch page
+        launchPage_working.draw_launch_page() #if on launch page, display launch page
     pygame.display.update()
 
 

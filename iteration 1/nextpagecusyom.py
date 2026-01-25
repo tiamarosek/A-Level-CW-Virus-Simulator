@@ -117,7 +117,7 @@ def draw_text(text, font, colour, centre):
 
 
 def draw_slider(x, y, width, label):
-    draw_text(label, font_label, con.TEXT_RED, (x, y - 18))
+    draw_text(label, font_label, con.RED, (x, y - 18))
 
     # bar
     pg.draw.rect(screen, con.WHITE, (x, y, width, 10))
@@ -131,7 +131,7 @@ def draw_page():
     left_panel = pg.Rect(60, 80, 420, 220)
     draw_panel(left_panel)
 
-    draw_text("EDIT PARAMETERS", font_title, con.TEXT_RED,
+    draw_text("EDIT PARAMETERS", font_title, con.RED,
               (left_panel.centerx, left_panel.top + 25))
 
     draw_slider(left_panel.left + 40, left_panel.top + 80, 320, "LABEL")
@@ -144,7 +144,7 @@ def draw_page():
     right_panel = pg.Rect(620, 40, 500, 620)
     draw_panel(right_panel)
 
-    draw_text("SELECT A HISTORICAL VIRUS", font_title, con.TEXT_RED,
+    draw_text("SELECT A HISTORICAL VIRUS", font_title, con.RED,
               (right_panel.centerx, right_panel.top + 30))
 
     button_w, button_h = 380, 120
