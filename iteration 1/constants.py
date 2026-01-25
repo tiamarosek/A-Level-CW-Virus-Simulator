@@ -13,7 +13,7 @@ X_center = WIDTH//2
 Y_center = HEIGHT//2
 CENTER = [WIDTH//2, HEIGHT//2]
 BUTTON_COLOUR = (170, 225, 245)
-TEXT_RED = (255, 0, 0)
+
 
 
 
