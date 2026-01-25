@@ -57,7 +57,8 @@ class Slider:
 
         
         
-sliders = [Slider((con.X_center, 150), (300,10), 0, 0,100, 'p1'),
+sliders = [
+    Slider((con.X_center, 150), (300,10), 30, 100,100, 'p1'),
     Slider((con.X_center, 250), (300,10), 0, 0,100, 'p2'),
     Slider((con.X_center, 350), (300,10), 0, 0,100, 'p3'),
     Slider((con.X_center, 450), (300,10), 0, 0,100, 'p4'),
