@@ -1,10 +1,10 @@
 import pygame as pg
-import sys
+#import sys
 import constants as con
-
+#----------initialise---------
 pg.init()
 pg.font.init()
-
+#------------------screen---------------------
 screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
 pg.display.set_caption("Virus Simulator")
 clock = pg.time.Clock()
@@ -21,24 +21,24 @@ launch_button_rect = pg.Rect(
     launch_button_size
 )
 
-
+#----button class------------
 class Button:
     def __init__(self, txt, x_pos, y_pos, pWidth, pHeight, screen, colour, enabled=True, no_hover=False):
-        self.text = txt
-        self.x_pos = x_pos
-        self.y_pos = y_pos
-        self.width = pWidth
-        self.height = pHeight
-        self.screen = screen
+        self.text = txt #text in button
+        self.x_pos = x_pos # x co-ord of button
+        self.y_pos = y_pos # y co-ord of button
+        self.width = pWidth # width of button
+        self.height = pHeight # height of button
+        self.screen = screen # which surface to render the button on
         self.base_colour = colour  # Store original color
         self.current_colour = colour  # Current display color
         self.enabled = enabled #New parameter to disable buttons
         self.no_hover = no_hover  # New parameter to disable hover effects
-        self.button = pg.Rect(x_pos, y_pos, pWidth, pHeight)
-        self.is_hovered = False
-        self.is_clicked = False
-        self.click_timer = 0
-        self.font = font
+        self.button = pg.Rect(x_pos, y_pos, pWidth, pHeight) # create a rectangular button
+        self.is_hovered = False # boolean flag to see if the button is being hovered over
+        self.is_clicked = False # boolean flag to see if the button is being clicked
+        self.click_timer = 0 # click delays
+        self.font = font # font of text of button
 
     def update(self):
         mouse_pos = pg.mouse.get_pos()
@@ -118,7 +118,7 @@ class Button:
                 self.click_timer = 10  # Show clicked state for 10 frames
             return True
         return False
-
+#------------slider class---------
 class Slider:
     def __init__(
             self, pos: tuple, size: tuple, init_val: float, min_val:int, max_val: int, label: str, is_int: bool = False):
@@ -166,9 +166,10 @@ class Slider:
         text_surface = self.font.render(text, True, con.BLUE)#turn text into image
         screen.blit(text_surface, (self.slider_right + 15, self.slider_top - 4)) #display text
 
-start_y = 180
+
 # Create buttons list with different colors
-buttonsArr = [
+start_y = 180
+menuButtonsArr = [
     Button('EXPLANATION', con.WIDTH // 2 - 570, start_y,
            400, 500, screen, con.WHITE,enabled=False, no_hover=True),
                                                 #made change here, disabled button, disabled hover
@@ -184,6 +185,10 @@ buttonsArr = [
            con.WIDTH // 2 + 170, start_y,
            400, 500, screen, con.DARK_GREEN, enabled=False, no_hover=True),
 ]                                                #made change here, disabled button, disabled hover
+#nav buttons:
+backButton = Button('BACK', 150,(con.HEIGHT-50),120,40,screen,con.GREEN,True)
+nextButton = Button('NEXT', (con.WIDTH-150),(con.HEIGHT-50),120,40,screen,con.GREEN,True)
+saveButton = Button('SAVE', (con.WIDTH-300),(con.HEIGHT-50),120,40,screen,con.GREEN,True)
 
 sliders_x =con.X_center+650 #x co-ord of sliders to be place
 sliders_y =con.Y_center #y co-ord of sliders to be placed
@@ -195,6 +200,10 @@ Slider((sliders_x, sliders_y+150), (500, 20), 0.5, 0, 100,'Label3', True),
 Slider((sliders_x, sliders_y+225), (500, 20), 0.5, 0, 100,'Label4'),
 Slider((sliders_x, sliders_y+300), (500, 20), 0.5, 0, 100,'Label5')
         ]
+
+historicSlidersArr = [Slider((sliders_x-650, sliders_y), (500, 20), 0.5, 0, 100 ,'Label1', True),
+Slider((sliders_x-650, sliders_y+75), (500, 20), 0.5, 0, 100,'Label2'),
+]
 
 def draw_launch_page():
     """Draw the launch page with a start button"""
@@ -226,7 +235,7 @@ def draw_launch_page():
 
 def draw_menu_page():
     screen.fill(con.BG)
-    for btn in buttonsArr:
+    for btn in menuButtonsArr:
         btn.draw()
 
 def draw_custom_virus_page():
@@ -235,34 +244,59 @@ def draw_custom_virus_page():
 
     screen.fill(con.BG)
     for slider in customSlidersArr:
+        if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:#if mouse clicked on slider bar
+            slider.move_slider(mouse_pos)#move slider knob
+        slider.render(screen)#display slider
+        slider.display_value(screen)#display slider value
+    backButton.draw()
+    saveButton.draw()
+    nextButton.draw()
+
+def draw_historical_page():
+    mouse_pos = pg.mouse.get_pos()
+    mouse = pg.mouse.get_pressed()
+
+    screen.fill(con.BG)
+    for slider in historicSlidersArr:
         if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:
             slider.move_slider(mouse_pos)
         slider.render(screen)
         slider.display_value(screen)
+    backButton.draw()
+    saveButton.draw()
+    nextButton.draw()
 
 while running:
     for event in pg.event.get():
         if event.type == pg.QUIT:
             running = False
-        elif event.type == pg.MOUSEBUTTONDOWN:
+
+        if event.type == pg.MOUSEBUTTONDOWN:
+
             if current_page == 'launch_page':
                 if launch_button_rect.collidepoint(event.pos):
                     current_page = 'menu_page'
             elif current_page == 'menu_page':
-                for btn in buttonsArr:
+                for btn in menuButtonsArr:
                     if btn.check_click(event.pos):
                         if btn.text == 'CUSTOM VIRUS':
                             current_page = 'custom_virus'
                         elif btn.text == 'HISTORIC VIRUS':
-                            print("Opening historic virus menu...")
-        elif current_page == 'custom_virus':
-            mouse_pos = pg.mouse.get_pos()
-            mouse = pg.mouse.get_pressed()
-            for slider in customSlidersArr:
-                if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:
-                    slider.move_slider(mouse_pos)
-                slider.render(screen)
-                slider.display_value(screen)
+                            current_page ='historical_virus'
+            elif current_page == 'custom_virus':
+                mouse_pos = pg.mouse.get_pos()
+                mouse = pg.mouse.get_pressed()
+                if mouse[0]:
+                    if backButton.check_click(mouse_pos):
+                        current_page = 'menu_page'
+            elif current_page == 'historical_virus':
+                mouse_pos = pg.mouse.get_pos()
+                mouse = pg.mouse.get_pressed()
+                if mouse[0]:
+                    if backButton.check_click(mouse_pos):
+                        current_page = 'menu_page'
+                        #current_page = 'menu_page'
+
 
     # Draw current page
     if current_page == 'launch_page':
@@ -271,9 +305,11 @@ while running:
         draw_menu_page()
     elif current_page == 'custom_virus':
         draw_custom_virus_page()
+    elif current_page == 'historical_virus':
+        draw_historical_page()
 
     pg.display.update()
     clock.tick(60)
 
 pg.quit()
-sys.exit()
+#sys.exit()
