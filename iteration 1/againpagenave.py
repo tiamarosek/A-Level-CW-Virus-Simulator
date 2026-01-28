@@ -1,4 +1,6 @@
 import pygame as pg
+#from pygame.draw_py import draw_line
+
 #import sys
 import constants as con
 #----------initialise---------
@@ -9,7 +11,7 @@ screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
 pg.display.set_caption("Virus Simulator")
 clock = pg.time.Clock()
 
-font = pg.font.SysFont(None, 24)
+#font = pg.font.SysFont(None, 24)
 running = True
 current_page = 'launch_page'
 
@@ -23,7 +25,7 @@ launch_button_rect = pg.Rect(
 
 #----button class------------
 class Button:
-    def __init__(self, txt, x_pos, y_pos, pWidth, pHeight, screen, colour, enabled=True, no_hover=False):
+    def __init__(self, txt: str, x_pos: int, y_pos: int, pWidth: int, pHeight: int, screen, colour, enabled=True, no_hover=False, font_size=con.FONT_SMALL):
         self.text = txt #text in button
         self.x_pos = x_pos # x co-ord of button
         self.y_pos = y_pos # y co-ord of button
@@ -38,7 +40,8 @@ class Button:
         self.is_hovered = False # boolean flag to see if the button is being hovered over
         self.is_clicked = False # boolean flag to see if the button is being clicked
         self.click_timer = 0 # click delays
-        self.font = font # font of text of button
+        self.font = font_size
+
 
     def update(self):
         mouse_pos = pg.mouse.get_pos()
@@ -194,16 +197,157 @@ sliders_x =con.X_center+650 #x co-ord of sliders to be place
 sliders_y =con.Y_center #y co-ord of sliders to be placed
 #array of sliders
 customSlidersArr = [
-            Slider((sliders_x, sliders_y), (500, 20), 0.5, 0, 100 ,'Label1', True),
-Slider((sliders_x, sliders_y+75), (500, 20), 0.5, 0, 100,'Label2'),
-Slider((sliders_x, sliders_y+150), (500, 20), 0.5, 0, 100,'Label3', True),
-Slider((sliders_x, sliders_y+225), (500, 20), 0.5, 0, 100,'Label4'),
-Slider((sliders_x, sliders_y+300), (500, 20), 0.5, 0, 100,'Label5')
+            Slider((sliders_x, sliders_y+35), (500, 20), 0.5, 0, 100 ,'Label1', True),
+Slider((sliders_x, sliders_y+110), (500, 20), 0.5, 0, 100,'Label2'),
+Slider((sliders_x, sliders_y+185), (500, 20), 0.5, 0, 100,'Label3', True),
+Slider((sliders_x, sliders_y+260), (500, 20), 0.5, 0, 100,'Label4'),
+Slider((sliders_x, sliders_y+335), (500, 20), 0.5, 0, 100,'Label5')
         ]
 
-historicSlidersArr = [Slider((sliders_x-650, sliders_y), (500, 20), 0.5, 0, 100 ,'Label1', True),
-Slider((sliders_x-650, sliders_y+75), (500, 20), 0.5, 0, 100,'Label2'),
+historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 0.5, 0, 100 ,'Label1', True),
+Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
 ]
+
+historicButtonsArr = [
+Button('Virus 1',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE, True,False,con.FONT_LARGE),
+Button('Virus 2',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,True,False,con.FONT_LARGE),
+Button('Virus 3',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen,  con.LIGHT_BLUE,  True,False,con.FONT_LARGE)
+]
+
+
+#on simulation page
+slider_width  = int(con.WIDTH * 0.14)
+slider_height = int(con.HEIGHT * 0.02)
+speed_slider_width  = int(con.WIDTH * 0.3)
+speed_slider_height = int(con.HEIGHT * 0.015)
+slider_gap    = int(con.HEIGHT * 0.06)
+slider_cx = int(con.WIDTH * 0.11) #slider centre x co-ord
+slider_start_cy = int(con.HEIGHT * 0.55) #slider centre y co-ord
+
+SimulationPageSlidersArr = [Slider(pos=(con.X_center - speed_slider_width//2 + int(con.WIDTH*0.05) , con.HEIGHT - int(con.HEIGHT*0.08)),
+    size=(speed_slider_width, speed_slider_height),
+    init_val=0.5,
+    min_val=0,
+    max_val=100,
+    label="Speed",
+    is_int=True),
+    Slider(pos=(slider_cx, slider_start_cy),
+    size=(slider_width, slider_height),
+    init_val=0.3,
+    min_val=0,
+    max_val=100,
+    label="Label 1"),
+Slider(pos=(slider_cx, slider_start_cy + slider_gap),
+    size=(slider_width, slider_height),
+    init_val=0.3,
+    min_val=0,
+    max_val=100,
+    label="Label2")
+]
+#intervention buttons:
+btn_width  = int(con.WIDTH * 0.15)
+btn_height = int(con.HEIGHT * 0.065)
+btn_gap    = int(con.HEIGHT * 0.025)
+btn_x = con.WIDTH - btn_width - int(con.WIDTH * 0.03)
+btn_start_y = int(con.HEIGHT * 0.42)
+
+#simulation space
+sim_width  = int(con.WIDTH * 0.56)
+sim_height = int(con.HEIGHT * 0.63)
+
+simulation_area = pg.Rect(
+    con.X_center - sim_width // 2,
+    con.Y_center - sim_height // 2 + int(con.WIDTH * 0.04),
+    sim_width,
+    sim_height
+)
+
+day_banner = Button(
+txt="DAY: 0",
+    x_pos=con.X_center - int(con.WIDTH * 0.5) // 2,
+    y_pos=int(con.HEIGHT * 0.03),
+    pWidth=int(con.WIDTH * 0.5),
+    pHeight=int(con.HEIGHT * 0.085),
+    screen=screen,
+    colour=con.PANEL_COLOUR,
+    enabled=False,
+    no_hover=True,
+    font_size=con.FONT_LARGE
+)
+
+key_panel = Button(
+txt="KEY",
+    x_pos=int(con.WIDTH * 0.02),
+    y_pos=con.Y_center - int(con.HEIGHT * 0.43) // 2 - int(con.HEIGHT * 0.08),
+    pWidth=int(con.WIDTH * 0.17),
+    pHeight=int(con.HEIGHT * 0.43),
+    screen=screen,
+    colour=con.PANEL_COLOUR,
+    enabled=False,
+    no_hover=True
+)
+
+edit_params_panel = Button(
+    txt="EDIT PARAMETERS",
+    x_pos=key_panel.x_pos,
+    y_pos=con.HEIGHT - int(con.HEIGHT * 0.27) - int(con.HEIGHT * 0.04),
+    pWidth=int(con.WIDTH * 0.17),
+    pHeight=int(con.HEIGHT * 0.27),
+    screen=screen,
+    colour=con.PANEL_COLOUR,
+    enabled=False,
+    no_hover=True
+)
+
+stats_panel = Button(
+    txt="AVAILABLE FUNDS:\n£XXX\n\nHOSPITAL CAPACITY:\nXX%",
+    x_pos=con.WIDTH - int(con.WIDTH * 0.18) - int(con.WIDTH * 0.02),
+    y_pos=key_panel.y_pos,
+    pWidth=int(con.WIDTH * 0.18),
+    pHeight=int(con.HEIGHT * 0.23),
+    screen=screen,
+    colour=con.PANEL_COLOUR,
+    enabled=False,
+    no_hover=True
+)
+
+
+
+def draw_simulation_screen():
+    # #day_bar
+    # day_bar_width = int(con.WIDTH*0.5)
+    # day_bar_height = int(0.085*con.HEIGHT)
+    # day_bar = Button('DAY',con.X_center - day_bar_width,int(con.HEIGHT*0.03),day_bar_width,day_bar_height,screen,con.BLUE,False, True, con.FONT_LARGE)
+    #
+    # #key panel
+    # key_panel_width = int(con.WIDTH * 0.17)
+    # key_panel_height = int(con.HEIGHT * 0.43)
+    #
+    # key_panel = pg.Rect(
+    #     int(con.WIDTH * 0.02),
+    #     con.Y_center - key_panel_height // 2 - int(con.HEIGHT * 0.08),
+    #     key_panel_width,
+    #     key_panel_height
+    pg.display.set_caption("Virus Simulator - Simulation Page")
+    mouse_pos = pg.mouse.get_pos()
+    mouse = pg.mouse.get_pressed()
+    for slider in SimulationPageSlidersArr:
+
+        if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:  # if mouse clicked on slider bar
+            slider.move_slider(mouse_pos)  # move slider knob
+        slider.render(screen)  # display slider
+        slider.display_value(screen)
+
+    )
+
+
+
+
+
+
+
+
+
 
 def draw_launch_page():
     """Draw the launch page with a start button"""
@@ -234,11 +378,18 @@ def draw_launch_page():
         pg.draw.rect(screen, (0, 180, 0), launch_button_rect, 5)
 
 def draw_menu_page():
+    pg.display.set_caption("Virus Simulator -Menu")
     screen.fill(con.BG)
+    Button('Virus Simulator', con.title_x, con.title_y, ((3 * con.WIDTH) // 4), (con.HEIGHT // 6), screen, con.TITLE_COLOUR,
+           False, True, con.FONT_LARGE).draw() #create heading, using a disabled button
+    subtitle = con.FONT_SMALL.render('SELECT AN OPTION BELOW:', True, con.BLACK) #define the subtitle
+    subtitle_x = con.WIDTH//2 - subtitle.get_width()//2 #calculate x co-ord of subtitle
+    screen.blit(subtitle, (subtitle_x, 230))#display subtitle
     for btn in menuButtonsArr:
         btn.draw()
 
 def draw_custom_virus_page():
+    pg.display.set_caption("Virus Simulator - Custom Parameters")
     mouse_pos = pg.mouse.get_pos()
     mouse = pg.mouse.get_pressed()
 
@@ -251,8 +402,11 @@ def draw_custom_virus_page():
     backButton.draw()
     saveButton.draw()
     nextButton.draw()
+    Button('CUSTOMISE YOUR PARAMETERS', con.title_x, con.title_y, ((3 * con.WIDTH) // 4), (con.HEIGHT // 6), screen, con.TITLE_COLOUR,
+           False, True, con.FONT_LARGE).draw()  # create heading, using a disabled button
 
 def draw_historical_page():
+    pg.display.set_caption("Virus Simulator - Historic Virus")
     mouse_pos = pg.mouse.get_pos()
     mouse = pg.mouse.get_pressed()
 
@@ -265,6 +419,19 @@ def draw_historical_page():
     backButton.draw()
     saveButton.draw()
     nextButton.draw()
+    Button('SELECT A HISTORIC VIRUS', con.title_x, con.title_y, ((3 * con.WIDTH) // 4), (con.HEIGHT // 6), screen, con.TITLE_COLOUR,
+           False, True, con.FONT_LARGE).draw() #display page title
+    for btn in historicButtonsArr:
+        btn.draw() #display historic virus buttons
+
+
+
+
+
+
+
+
+
 
 while running:
     for event in pg.event.get():
