@@ -124,8 +124,8 @@ class Button:
 #------------slider class---------
 class Slider:
     def __init__(
-            self, pos: tuple, size: tuple, init_val: float, min_val:int, max_val: int, label: str, is_int: bool = False,
-            label_on_top: bool = False, default_knob_pos: bool = False ):
+        self, pos: tuple, size: tuple, init_val: float, min_val:int, max_val: int, label: str, is_int: bool = False,
+        label_on_top: bool = False, default_knob_pos: bool = False ):
         self.pos = pos#position of slider
         self.size = size#size of slider
         self.slider_left = (pos[0] - size[0]) // 2 #left of slider bar
@@ -135,22 +135,28 @@ class Slider:
         self.min_val = min_val#minimum value of slider
         self.max_val = max_val#maximum value of slider
         self.slider_bar = pg.Rect(self.slider_left, self.slider_top, self.size[0], self.size[1]) #create slider bar w/ rectangle
-        self.knob_x = self.slider_left #x co-ord of knob centre
         self.knob_y = self.slider_top + size[1] // 2 #y co-ord of knob centre
         self.knob_radius = size[1] // 2 + 4 #knob radius
         self.is_int = is_int #is associated parameter an integer?
         self.label = label #name of parameter to be set
         self.font = pg.font.SysFont(None, 24) #font for label
-        self.current_val = self.get_value() #current val of slider
+
         self.label_on_top = label_on_top #bool about where to label the slider
         self.default_knob_pos = default_knob_pos#bool about setting the knob in a default position
+        self.ratio = (self.init_val-self.min_val) / (self.max_val - self.min_val)
+        self.knob_x = self.slider_left + self.ratio * (self.slider_right-self.slider_left) # x co-ord of knob centre
+        self.knob_x = max(self.slider_left, min(self.slider_right, self.knob_x))
 
-        #condition to determine x position of knob
-        if self.default_knob_pos == True:
-            #work out how far the knob is along the slider (val from 0 to 1):
-            ratio = (self.default_knob_pos) / (self.max_val - self.min_val)
-            #calc how for along the knob should be in relation to left pos of slider
-            self.knob_x = self.slider_left + ratio * (self.slider_right - self.slider_left)
+        self.clamped_init_val = max(self.min_val, min(self.max_val, self.init_val))
+        self.normalised_pos = (self.knob_x - self.slider_left) / (self.slider_right - self.slider_left)
+        self.current_val = self.get_value()  # current val of slider
+
+        # #condition to determine x position of knob
+        # if self.default_knob_pos == True:
+        #     #work out how far the knob is along the slider (val from 0 to 1):
+        #     ratio = (self.default_knob_pos) / (self.max_val - self.min_val)
+        #     #calc how for along the knob should be in relation to left pos of slider
+        #     self.knob_x = self.slider_left + ratio * (self.slider_right - self.slider_left)
 
 
 
@@ -166,11 +172,9 @@ class Slider:
 
     def get_value(self):
         """method to get the current value"""
-        val_range = self.slider_right - self.slider_left -1 #calc range of values
+        slider_width = self.slider_right - self.slider_left -1 #calc range of values
         knob_val = self.knob_x - self.slider_left #calc current knob position relative to slider
-
-        return_val = (knob_val/val_range)*(self.max_val - self.min_val) + self.min_val# calc knob value on slider
-
+        return_val = self.normalised_pos*(self.max_val - self.min_val) + self.min_val# calc knob value on slider
         if not self.is_int:
             return round(return_val, 2)#round to 2dp
         else:
@@ -220,7 +224,7 @@ Slider((sliders_x, sliders_y+260), (500, 20), 0.5, 0, 100,'Label4'),
 Slider((sliders_x, sliders_y+335), (500, 20), 0.5, 0, 100,'Label5')
         ]
 #array of sliders for historic page
-historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 0.5, 0, 100 ,'Label1', True),
+historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 100 ,'Label1', True),
 Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
 ]
 #array of buttobs for historic page
