@@ -124,7 +124,8 @@ class Button:
 #------------slider class---------
 class Slider:
     def __init__(
-            self, pos: tuple, size: tuple, init_val: float, min_val:int, max_val: int, label: str, is_int: bool = False):
+            self, pos: tuple, size: tuple, init_val: float, min_val:int, max_val: int, label: str, is_int: bool = False,
+            label_on_top: bool = False, default_knob_pos: bool = False ):
         self.pos = pos#position of slider
         self.size = size#size of slider
         self.slider_left = (pos[0] - size[0]) // 2 #left of slider bar
@@ -141,6 +142,17 @@ class Slider:
         self.label = label #name of parameter to be set
         self.font = pg.font.SysFont(None, 24) #font for label
         self.current_val = self.get_value() #current val of slider
+        self.label_on_top = label_on_top #bool about where to label the slider
+        self.default_knob_pos = default_knob_pos#bool about setting the knob in a default position
+
+        #condition to determine x position of knob
+        if self.default_knob_pos == True:
+            #work out how far the knob is along the slider (val from 0 to 1):
+            ratio = (self.default_knob_pos) / (self.max_val - self.min_val)
+            #calc how for along the knob should be in relation to left pos of slider
+            self.knob_x = self.slider_left + ratio * (self.slider_right - self.slider_left)
+
+
 
     def render(self,screen):
         """method to render the slider on screen"""
@@ -166,9 +178,11 @@ class Slider:
     def display_value(self,screen):
         """method to display the current value"""
         text = f"{self.label}: {self.current_val}" #how parameters will be labelled
-        text_surface = self.font.render(text, True, con.BLUE)#turn text into image
-        screen.blit(text_surface, (self.slider_right + 15, self.slider_top - 4)) #display text
-
+        text_surface = self.font.render(text, True, con.WHITE)#turn text into image
+        if not self.label_on_top:
+            screen.blit(text_surface, (self.slider_right + 15, self.slider_top - 4)) #display text to the right
+        else:
+            screen.blit(text_surface, (self.slider_left, self.slider_top - self.size[1]-8))  # display text on top
 
 # Create buttons list with different colors
 start_y = 180
@@ -195,7 +209,7 @@ saveButton = Button('SAVE', (con.WIDTH-300),(con.HEIGHT-50),120,40,screen,con.GR
 
 sliders_x =con.X_center+650 #x co-ord of sliders to be place
 sliders_y =con.Y_center #y co-ord of sliders to be placed
-#array of sliders
+#array of sliders of custom page
 customSlidersArr = [
             Slider((sliders_x, sliders_y+35), (500, 20), 0.5, 0, 100 ,'Label1', True),
 Slider((sliders_x, sliders_y+110), (500, 20), 0.5, 0, 100,'Label2'),
@@ -203,11 +217,11 @@ Slider((sliders_x, sliders_y+185), (500, 20), 0.5, 0, 100,'Label3', True),
 Slider((sliders_x, sliders_y+260), (500, 20), 0.5, 0, 100,'Label4'),
 Slider((sliders_x, sliders_y+335), (500, 20), 0.5, 0, 100,'Label5')
         ]
-
+#array of sliders for historic page
 historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 0.5, 0, 100 ,'Label1', True),
 Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
 ]
-
+#array of buttobs for historic page
 historicButtonsArr = [
 Button('Virus 1',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE, True,False,con.FONT_LARGE),
 Button('Virus 2',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,True,False,con.FONT_LARGE),
@@ -218,38 +232,16 @@ Button('Virus 3',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen, 
 #on simulation page
 slider_width  = int(con.WIDTH * 0.14)
 slider_height = int(con.HEIGHT * 0.02)
-speed_slider_width  = int(con.WIDTH * 0.3)
-speed_slider_height = int(con.HEIGHT * 0.015)
-slider_gap    = int(con.HEIGHT * 0.06)
+slider_gap    = int(con.HEIGHT * 0.2)
 slider_cx = int(con.WIDTH * 0.11) #slider centre x co-ord
 slider_start_cy = int(con.HEIGHT * 0.55) #slider centre y co-ord
 
-SimulationPageSlidersArr = [Slider(pos=(con.X_center - speed_slider_width//2 + int(con.WIDTH*0.05) , con.HEIGHT - int(con.HEIGHT*0.08)),
-    size=(speed_slider_width, speed_slider_height),
-    init_val=0.5,
-    min_val=0,
-    max_val=100,
-    label="Speed",
-    is_int=True),
-    Slider(pos=(slider_cx, slider_start_cy),
-    size=(slider_width, slider_height),
-    init_val=0.3,
-    min_val=0,
-    max_val=100,
-    label="Label 1"),
-Slider(pos=(slider_cx, slider_start_cy + slider_gap),
-    size=(slider_width, slider_height),
-    init_val=0.3,
-    min_val=0,
-    max_val=100,
-    label="Label2")
-]
 #intervention buttons:
-btn_width  = int(con.WIDTH * 0.15)
-btn_height = int(con.HEIGHT * 0.065)
-btn_gap    = int(con.HEIGHT * 0.025)
-btn_x = con.WIDTH - btn_width - int(con.WIDTH * 0.03)
-btn_start_y = int(con.HEIGHT * 0.42)
+# btn_width  = int(con.WIDTH * 0.15)
+# btn_height = int(con.HEIGHT * 0.065)
+# btn_gap    = int(con.HEIGHT * 0.025)
+# btn_x = con.WIDTH - btn_width - int(con.WIDTH * 0.03)
+# btn_start_y = int(con.HEIGHT * 0.42)
 
 #simulation space
 sim_width  = int(con.WIDTH * 0.56)
@@ -257,7 +249,7 @@ sim_height = int(con.HEIGHT * 0.63)
 
 simulation_area = pg.Rect(
     con.X_center - sim_width // 2,
-    con.Y_center - sim_height // 2 + int(con.WIDTH * 0.04),
+    con.Y_center - sim_height // 2, #+ int(con.WIDTH * 0.04)
     sim_width,
     sim_height
 )
@@ -300,7 +292,7 @@ edit_params_panel = Button(
 )
 
 stats_panel = Button(
-    txt="AVAILABLE FUNDS:\n£XXX\n\nHOSPITAL CAPACITY:\nXX%",
+    txt="AVAILABLE ",
     x_pos=con.WIDTH - int(con.WIDTH * 0.18) - int(con.WIDTH * 0.02),
     y_pos=key_panel.y_pos,
     pWidth=int(con.WIDTH * 0.18),
@@ -308,37 +300,86 @@ stats_panel = Button(
     screen=screen,
     colour=con.PANEL_COLOUR,
     enabled=False,
-    no_hover=True
+    no_hover=True,
+    font_size=con.FONT_SMALL
 )
 
 
+run_simulation_button = Button(
+    txt="  ",
+    x_pos=256,
+    y_pos=600,
+    pWidth=int(102),
+    pHeight=int(94),
+    screen=screen,
+    colour=con.DARK_GREEN)
+
+intervention_panel = Button(
+    txt="  ",
+    x_pos=stats_panel.x_pos,
+    y_pos=stats_panel.y_pos + stats_panel.height+30,
+    pWidth=stats_panel.width,
+    pHeight=349,
+    screen=screen,
+    colour=con.PANEL_COLOUR,
+    enabled=False,
+    no_hover=True,)
+
+
+
+
+SimulationPageSlidersArr = [Slider(pos=(con.X_center+ int(con.WIDTH*0.5) , con.HEIGHT + int(con.HEIGHT*0.93)),
+    size=(slider_width, slider_height),
+    init_val=1,
+    min_val=0.5,
+    max_val=2,
+    label="Speed",
+    is_int=False,
+    label_on_top=True,
+    default_knob_pos=True),
+    Slider(pos=(int(con.WIDTH * 0.02) +220, 1100+slider_gap),
+    size=(slider_width, slider_height),
+    init_val=0.3,
+    min_val=0,
+    max_val=100,
+    label="Label 1",
+    label_on_top=True),
+Slider(pos=(int(con.WIDTH * 0.02) +220,1100),
+    size=(slider_width, slider_height),
+    init_val=0.3,
+    min_val=0,
+    max_val=100,
+    label="Label2",
+    label_on_top=True)
+]
 
 def draw_simulation_screen():
-    # #day_bar
-    # day_bar_width = int(con.WIDTH*0.5)
-    # day_bar_height = int(0.085*con.HEIGHT)
-    # day_bar = Button('DAY',con.X_center - day_bar_width,int(con.HEIGHT*0.03),day_bar_width,day_bar_height,screen,con.BLUE,False, True, con.FONT_LARGE)
-    #
-    # #key panel
-    # key_panel_width = int(con.WIDTH * 0.17)
-    # key_panel_height = int(con.HEIGHT * 0.43)
-    #
-    # key_panel = pg.Rect(
-    #     int(con.WIDTH * 0.02),
-    #     con.Y_center - key_panel_height // 2 - int(con.HEIGHT * 0.08),
-    #     key_panel_width,
-    #     key_panel_height
-    pg.display.set_caption("Virus Simulator - Simulation Page")
-    mouse_pos = pg.mouse.get_pos()
-    mouse = pg.mouse.get_pressed()
-    for slider in SimulationPageSlidersArr:
 
+    """Draw page where simulation takes place."""
+    # Fill page with background colour
+    screen.fill(con.BG)
+
+    pg.display.set_caption("Virus Simulator - Simulation Page")
+
+
+    pg.draw.rect(screen,con.WHITE,simulation_area,)
+    pg.draw.rect(screen, con.BLACK, simulation_area, width=3)
+    day_banner.draw()
+    key_panel.draw()
+    edit_params_panel.draw()
+    stats_panel.draw()
+    run_simulation_button.draw()
+    intervention_panel.draw()
+
+    for slider in SimulationPageSlidersArr:
+        mouse_pos = pg.mouse.get_pos()
+        mouse = pg.mouse.get_pressed()
         if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:  # if mouse clicked on slider bar
             slider.move_slider(mouse_pos)  # move slider knob
         slider.render(screen)  # display slider
-        slider.display_value(screen)
+        slider.display_value(screen)#display slider value
 
-    )
+
 
 
 
@@ -456,13 +497,21 @@ while running:
                 if mouse[0]:
                     if backButton.check_click(mouse_pos):
                         current_page = 'menu_page'
+                if mouse[0]:
+                    if nextButton.check_click(mouse_pos):
+                        current_page = 'simulation_page'
             elif current_page == 'historical_virus':
                 mouse_pos = pg.mouse.get_pos()
                 mouse = pg.mouse.get_pressed()
                 if mouse[0]:
                     if backButton.check_click(mouse_pos):
                         current_page = 'menu_page'
-                        #current_page = 'menu_page'
+                if mouse[0]:
+                    if nextButton.check_click(mouse_pos):
+                        current_page = 'simulation_page'
+            if current_page == 'simulation_page':
+                draw_simulation_screen()
+
 
 
     # Draw current page
