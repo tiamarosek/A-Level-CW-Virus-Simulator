@@ -168,7 +168,9 @@ class Slider:
         """method to get the current value"""
         val_range = self.slider_right - self.slider_left -1 #calc range of values
         knob_val = self.knob_x - self.slider_left #calc current knob position relative to slider
+
         return_val = (knob_val/val_range)*(self.max_val - self.min_val) + self.min_val# calc knob value on slider
+
         if not self.is_int:
             return round(return_val, 2)#round to 2dp
         else:
@@ -177,7 +179,7 @@ class Slider:
 
     def display_value(self,screen):
         """method to display the current value"""
-        text = f"{self.label}: {self.current_val}" #how parameters will be labelled
+        text = f"{self.label}: {self.get_value()}" #how parameters will be labelled
         text_surface = self.font.render(text, True, con.WHITE)#turn text into image
         if not self.label_on_top:
             screen.blit(text_surface, (self.slider_right + 15, self.slider_top - 4)) #display text to the right
