@@ -23,6 +23,7 @@ BUTTON_COLOUR = (170, 225, 245)
 FONT_LARGE = pg.font.SysFont("arial", 40)
 FONT_MEDIUM = pg.font.SysFont("arial", 28)
 FONT_SMALL = pg.font.SysFont("arial", 22)
+FONT_EXTRA_SMALL = pg.font.SysFont("arial", 15)
 FONT_SIZE_LARGE =  700
 FONT_SIZE_MEDIUM = 28
 FONT_SIZE_SMALL = 22

@@ -13,9 +13,10 @@ screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
 pg.display.set_caption("Virus Simulator")
 clock = pg.time.Clock()
 
-#font = pg.font.SysFont(None, 24)
+
 running = True
 current_page = 'launch_page'
+previous_page = 'launch_page'
 
 launch_button_size = 200
 launch_button_rect = pg.Rect(
@@ -43,6 +44,7 @@ class Button:
         self.is_hovered = False # boolean flag to see if the button is being hovered over
         self.is_clicked = False # boolean flag to see if the button is being clicked
         self.click_timer = 0 # click delays
+        #self.font = con.FONT_SMALL
         self.font = font_size
         self.image = image #insert image
         self.use_image = use_image #boolean flag to see if img is needed
@@ -73,20 +75,20 @@ class Button:
 
     def lighten_color(self, color, factor=0.2):
         """Make a color lighter"""
-        r, g, b = color
+        r, g, b = color #defines colour parameters
         return (
-            min(255, int(r + (255 - r) * factor)),
-            min(255, int(g + (255 - g) * factor)),
-            min(255, int(b + (255 - b) * factor))
+            min(255, int(r + (255 - r) * factor)),#red
+            min(255, int(g + (255 - g) * factor)),#blue
+            min(255, int(b + (255 - b) * factor))#green
         )
 
     def darken_color(self, color, factor=0.3):
         """Make a color darker"""
-        r, g, b = color
+        r, g, b = color #defines colour parameters
         return (
-            max(0, int(r * (1 - factor))),
-            max(0, int(g * (1 - factor))),
-            max(0, int(b * (1 - factor)))
+            max(0, int(r * (1 - factor))),#red
+            max(0, int(g * (1 - factor))),#blue
+            max(0, int(b * (1 - factor)))#green
         )
 
     def draw(self):
@@ -127,14 +129,22 @@ class Button:
             #draw the img on the screen
             screen.blit(self.image, image_rect)
 
-    def check_click(self, mouse_pos):
-        """Check if button was clicked and return True if it was"""
-        if self.button.collidepoint(mouse_pos) and self.enabled:
-            if not self.no_hover:  # Only show click effect if hover is enabled
-                self.is_clicked = True
-                self.click_timer = 10  # Show clicked state for 10 frames
-            return True
-        return False
+    def check_click(self, event):
+        #disabled buttons do not respond to clicks
+        if not self.enabled:
+            return False
+        #check for button press (specifically left button)
+        #ensures click is only processed once per press
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            #check whether click is within button space
+            if self.button.collidepoint(event.pos):
+                #apply hover effect if enabled
+                if not self.no_hover:
+                    self.is_clicked = True #button marked as clicked
+                    self.click_timer = 10 #click shows visible for 10 secs
+                return True#tells program button has been clicked
+
+        return False#if any of the conditions fail, button not marked as clicked
 #------------slider class---------
 class Slider:
     def __init__(
@@ -250,9 +260,9 @@ Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
 ]
 #array of buttobs for historic page
 historicButtonsArr = [
-Button('Virus 1',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE, True,False,con.FONT_LARGE),
-Button('Virus 2',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,True,False,con.FONT_LARGE),
-Button('Virus 3',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen,  con.LIGHT_BLUE,  True,False,con.FONT_LARGE)
+Button('Virus 1',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
+Button('Virus 2',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
+Button('Virus 3',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen,  con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False)
 ]
 
 
@@ -389,6 +399,7 @@ vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_po
 # vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 # ]
 
+sim_next= nextButton
 
 def draw_simulation_screen():
 
@@ -423,6 +434,7 @@ def draw_simulation_screen():
     lockdownButton.draw()
     maskButton.draw()
     vaccineButton.draw()
+    sim_next.draw()
 
     for slider in SimulationPageSlidersArr:
         mouse_pos = pg.mouse.get_pos()
@@ -518,14 +530,47 @@ def draw_historical_page():
     for btn in historicButtonsArr:
         btn.draw() #display historic virus buttons
 
+#---------------------UI elements for dashboard ------------
+dashboard_panel_UI_arr = [
+    Button("""CRITICAL POINTS AND
+            SUMMARY STATISTICS""",27,110,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True,font_size=con.FONT_EXTRA_SMALL),
+Button('AI FINDINGS',925,125,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button('INTERACTIVE GRAPH',344,243,512,213,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button('Option 1',323,137,157,54,screen,con.PANEL_COLOUR),
+Button('Option 2',520,137,157,54,screen,con.PANEL_COLOUR),
+Button('Option 3',723,137,157,54,screen,con.PANEL_COLOUR),
+Button('DASHBOARD',41,0,1101,90,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button('EXPAND',(344),(219+200),84,31,screen,con.RED),
+Button('''DOWNLOAD GRAPHS
+       AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL)
+]
 
 
+def draw_dashboard_page():
+    pg.display.set_caption("Virus Simulator - Dashboard")
+    mouse_pos = pg.mouse.get_pos()
+    mouse = pg.mouse.get_pressed()
+
+    screen.fill(con.BG)
+    for element in dashboard_panel_UI_arr:
+        element.draw()
+
+#---------------------UI elements for dashboard ------------
+pause_page_buttons_arr = [Button('SIMULATION PAUSED',78,19, 1045,128,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button('CONTINUE',446,171, 298,129,screen,con.PANEL_COLOUR),
+Button('RESTART',446,362, 298,129,screen,con.PANEL_COLOUR),
+Button('QUIT',446,554, 298,129,screen,con.PANEL_COLOUR)
+]
+
+def draw_pause_page():
+    pg.display.set_caption("Virus Simulator - PAUSED")
+
+    screen.fill(con.BG)
+    for button in pause_page_buttons_arr:
+        button.draw()
 
 
-
-
-
-
+simulation_running = False
 
 while running:
     for event in pg.event.get():
@@ -534,66 +579,77 @@ while running:
 
         if event.type == pg.MOUSEBUTTONDOWN:
 
+            # ---------------- LAUNCH PAGE ----------------
             if current_page == 'launch_page':
                 if launch_button_rect.collidepoint(event.pos):
                     current_page = 'menu_page'
+            # ---------------- MENU PAGE ----------------
             elif current_page == 'menu_page':
                 for btn in menuButtonsArr:
-                    if btn.check_click(event.pos):
+                    if btn.check_click(event):
                         if btn.text == 'CUSTOM VIRUS':
                             current_page = 'custom_virus'
                         elif btn.text == 'HISTORIC VIRUS':
                             current_page ='historical_virus'
-                            for button in historicButtonsArr:
-                                mouse_pos = pg.mouse.get_pos()
-                                mouse = pg.mouse.get_pressed()
-                                if mouse[0]:
-                                    mouse_pos = pg.mouse.get_pos()
-                                    mouse = pg.mouse.get_pressed()
-                                    if button.check_click(mouse_pos):
-                                        if button.name == 'Virus 1':
-                                            print('simulating virus 1')
-
+            elif current_page =='historical_virus':
+                for button in historicButtonsArr:
+                        if button.check_click(event):
+                            if button.text == 'Virus 1':
+                                print('simulating virus 1')
+                            if button.text == 'Virus 2':
+                                print('simulating virus 2')
+                            if button.text == 'Virus 3':
+                                print('simulating virus 3')
+                if nextButton.check_click(event):
+                    current_page = 'simulation_page'
+                elif backButton.check_click(event):
+                    current_page = 'menu_page'
+            # ---------------- CUSTOM VIRUS PAGE ----------------
             elif current_page == 'custom_virus':
-                mouse_pos = pg.mouse.get_pos()
-                mouse = pg.mouse.get_pressed()
-                if mouse[0]:
-                    if backButton.check_click(mouse_pos):
+                    if backButton.check_click(event):
                         current_page = 'menu_page'
-                if mouse[0]:
-                    if nextButton.check_click(mouse_pos):
+                    if nextButton.check_click(event):
                         current_page = 'simulation_page'
+            # ---------------- HISTORICAL VIRUS PAGE ----------------
             elif current_page == 'historical_virus':
-                mouse_pos = pg.mouse.get_pos()
-                mouse = pg.mouse.get_pressed()
-                if mouse[0]:
-                    if backButton.check_click(mouse_pos):
+                    if backButton.check_click(event):
                         current_page = 'menu_page'
-                if mouse[0]:
-                    if nextButton.check_click(mouse_pos):
+                    if nextButton.check_click(event):
                         current_page = 'simulation_page'
-            if current_page == 'simulation_page':
+            # ---------------- SIMULATION PAGE ----------------
+            elif current_page == 'simulation_page':
                 draw_simulation_screen()
-                if mouse[0]:
-                    mouse_pos = pg.mouse.get_pos()
-                    mouse = pg.mouse.get_pressed()
-                    if run_simulation_button.check_click(mouse_pos):
+                previous_page = current_page  # store page before pause
+                if run_simulation_button.check_click(event):
+                    simulation_running = not simulation_running
+                    if simulation_running:
                         print('running simulation')
-                    if mouse[0]:
-                        mouse_pos = pg.mouse.get_pos()
-                        mouse = pg.mouse.get_pressed()
-                        if lockdownButton.check_click(mouse_pos):
-                            print('imposing lockdown')
-                    if mouse[0]:
-                        mouse_pos = pg.mouse.get_pos()
-                        mouse = pg.mouse.get_pressed()
-                        if maskButton.check_click(mouse_pos):
-                            print('applying mask mandate')
-                    if mouse[0]:
-                        mouse_pos = pg.mouse.get_pos()
-                        mouse = pg.mouse.get_pressed()
-                        if vaccineButton.check_click(mouse_pos):
-                            print('creating vaccines')
+                    else:
+                        current_page = 'pause_page'
+                if lockdownButton.check_click(event):
+                    print('imposing lockdown')
+                if maskButton.check_click(event):
+                    print('applying mask mandate')
+                if vaccineButton.check_click(event):
+                    print('creating vaccines')
+                if sim_next.check_click(event):
+                    current_page = 'dashboard_page'
+                if sim_next.check_click(event):
+                    current_page = 'pause_page'
+    # ---------------- DASHBOARD PAGE ----------------
+            elif current_page == 'dashboard_page':
+                pass
+
+    # ---------------- PAUSE PAGE ----------------
+            elif current_page == 'pause_page':
+                for button in pause_page_buttons_arr:
+                    if button.check_click(event):
+                        if button.text == 'QUIT':
+                            running = False
+                        if button.text == 'CONTINUE':
+                            current_page = previous_page
+                        if button.text == 'RESTART':
+                            current_page = 'launch_page'
 
 
     # Draw current page
@@ -607,9 +663,45 @@ while running:
         draw_historical_page()
     elif current_page == 'simulation_page':
         draw_simulation_screen()
-
+    elif current_page == 'dashboard_page':
+        draw_dashboard_page()
+    elif current_page == 'pause_page':
+        draw_pause_page()
     pg.display.update()
     clock.tick(60)
+
+
+#acts as main simulation loop
+while running:#quit program if user quits
+    for event in pg.event.get():
+        if event.type == pg. QUIT:
+            running = False
+            #if mouse pressed
+        elif event. type == pg. MOUSEBUTTONDOWN:
+            mouse_pos = event.pos #if the mouse position = event position
+            for btn in buttons:
+                if btn.check_click(mouse_pos):
+                    print(f"Clicked: {btn.text}")
+                        #button actions
+                    if btn.text == 'HISTORIC VIRUS':
+                        print("Opening historic virus menu ... ")
+                    elif btn.text == 'CUSTOM VIRUS' :
+                        print("Opening custom virus creator ... ")
+
+    # Fill background
+    menu_screen. fill(con. BG)
+
+    # Draw all buttons
+    for btn in buttons:
+    btn.draw()
+    #update window display every 60 fps
+    pg.display. update()
+    clock.tick(60)
+
+pg.quit()
+
+
+
 
 pg.quit()
 #sys.exit()
