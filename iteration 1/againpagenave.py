@@ -273,20 +273,13 @@ slider_gap    = int(con.HEIGHT * 0.2)
 slider_cx = int(con.WIDTH * 0.11) #slider centre x co-ord
 slider_start_cy = int(con.HEIGHT * 0.55) #slider centre y co-ord
 
-#intervention buttons:
-# btn_width  = int(con.WIDTH * 0.15)
-# btn_height = int(con.HEIGHT * 0.065)
-# btn_gap    = int(con.HEIGHT * 0.025)
-# btn_x = con.WIDTH - btn_width - int(con.WIDTH * 0.03)
-# btn_start_y = int(con.HEIGHT * 0.42)
-
 #simulation space
 sim_width  = int(con.WIDTH * 0.56)
 sim_height = int(con.HEIGHT * 0.63)
 
 simulation_area = pg.Rect(
     con.X_center - sim_width // 2,
-    con.Y_center - sim_height // 2, #+ int(con.WIDTH * 0.04)
+    con.Y_center - sim_height // 2,
     sim_width,
     sim_height
 )
@@ -394,9 +387,9 @@ Slider(pos=(int(con.WIDTH * 0.02) +220,1100),
 lockdownButton = Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 maskButton = Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
-# interventionButtonsArr = [lockdownButton = Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
-# maskButton = Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
-# vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
+# interventionButtonsArr = [Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
+#  Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
+# Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 # ]
 
 sim_next= nextButton
@@ -419,6 +412,8 @@ def draw_simulation_screen():
     run_simulation_button.draw()
     intervention_panel.draw()
 
+
+
     intervention_text = con.FONT_LARGE.render("Interventions", True, con.WHITE)
     screen.blit(intervention_text, (intervention_panel.x_pos, intervention_panel.y_pos+10))
 
@@ -431,8 +426,10 @@ def draw_simulation_screen():
     vaccine_text = con.FONT_MEDIUM.render("Vaccines", True, con.WHITE)
     screen.blit(vaccine_text, (intervention_panel.x_pos+10, intervention_panel.y_pos+200))
 
+
     lockdownButton.draw()
     maskButton.draw()
+
     vaccineButton.draw()
     sim_next.draw()
 
@@ -634,11 +631,10 @@ while running:
                     print('creating vaccines')
                 if sim_next.check_click(event):
                     current_page = 'dashboard_page'
-                if sim_next.check_click(event):
-                    current_page = 'pause_page'
+
     # ---------------- DASHBOARD PAGE ----------------
             elif current_page == 'dashboard_page':
-                pass
+                draw_dashboard_page()
 
     # ---------------- PAUSE PAGE ----------------
             elif current_page == 'pause_page':
@@ -689,11 +685,11 @@ while running:#quit program if user quits
                         print("Opening custom virus creator ... ")
 
     # Fill background
-    menu_screen. fill(con. BG)
+    screen. fill(con. BG)
 
     # Draw all buttons
     for btn in buttons:
-    btn.draw()
+        btn.draw()
     #update window display every 60 fps
     pg.display. update()
     clock.tick(60)
