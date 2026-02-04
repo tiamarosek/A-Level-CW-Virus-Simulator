@@ -585,10 +585,14 @@ while running:
                 for btn in menuButtonsArr:
                     if btn.check_click(event):
                         if btn.text == 'CUSTOM VIRUS':
+                            nextButton.enabled = False
                             current_page = 'custom_virus'
                         elif btn.text == 'HISTORIC VIRUS':
+                            nextButton.enabled = False
                             current_page ='historical_virus'
+            # ---------------- HISTORICAL VIRUS PAGE ----------------
             elif current_page =='historical_virus':
+                #nextButton.enabled = False
                 for button in historicButtonsArr:
                         if button.check_click(event):
                             if button.text == 'Virus 1':
@@ -597,28 +601,39 @@ while running:
                                 print('simulating virus 2')
                             if button.text == 'Virus 3':
                                 print('simulating virus 3')
+                if saveButton.check_click(event):
+                    nextButton.enabled = True
+                    print('saved')
+
                 if nextButton.check_click(event):
                     current_page = 'simulation_page'
                 elif backButton.check_click(event):
+
                     current_page = 'menu_page'
             # ---------------- CUSTOM VIRUS PAGE ----------------
             elif current_page == 'custom_virus':
+
                     if backButton.check_click(event):
                         current_page = 'menu_page'
-                    if nextButton.check_click(event):
-                        current_page = 'simulation_page'
-            # ---------------- HISTORICAL VIRUS PAGE ----------------
-            elif current_page == 'historical_virus':
-                    if backButton.check_click(event):
-                        current_page = 'menu_page'
+                    if saveButton.check_click(event):
+                        print('saved')
+                        nextButton.enabled = True
                     if nextButton.check_click(event):
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
             elif current_page == 'simulation_page':
                 draw_simulation_screen()
                 previous_page = current_page  # store page before pause
+                lockdownButton.enabled = simulation_running
+                maskButton.enabled = simulation_running
+                vaccineButton.enabled = simulation_running
                 if run_simulation_button.check_click(event):
                     simulation_running = not simulation_running
+
+                    lockdownButton.enabled = simulation_running
+                    maskButton.enabled = simulation_running
+                    vaccineButton.enabled = simulation_running
+
                     if simulation_running:
                         print('running simulation')
                     else:
@@ -665,37 +680,6 @@ while running:
         draw_pause_page()
     pg.display.update()
     clock.tick(60)
-
-
-#acts as main simulation loop
-while running:#quit program if user quits
-    for event in pg.event.get():
-        if event.type == pg. QUIT:
-            running = False
-            #if mouse pressed
-        elif event. type == pg. MOUSEBUTTONDOWN:
-            mouse_pos = event.pos #if the mouse position = event position
-            for btn in buttons:
-                if btn.check_click(mouse_pos):
-                    print(f"Clicked: {btn.text}")
-                        #button actions
-                    if btn.text == 'HISTORIC VIRUS':
-                        print("Opening historic virus menu ... ")
-                    elif btn.text == 'CUSTOM VIRUS' :
-                        print("Opening custom virus creator ... ")
-
-    # Fill background
-    screen. fill(con. BG)
-
-    # Draw all buttons
-    for btn in buttons:
-        btn.draw()
-    #update window display every 60 fps
-    pg.display. update()
-    clock.tick(60)
-
-pg.quit()
-
 
 
 
