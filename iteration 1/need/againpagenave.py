@@ -1,5 +1,4 @@
 import pygame as pg
-from pygame.examples.cursors import image
 
 #from pygame.draw_py import draw_line
 

@@ -1,6 +1,4 @@
 import pygame as pg
-import sys
-import constants as con
 
 pg.init()
 

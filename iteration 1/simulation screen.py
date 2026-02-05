@@ -1,7 +1,4 @@
-from operator import truediv
-
 import pygame as pg
-import constants as con
 
 running = True
 screen = 'simulation'

@@ -1,6 +1,6 @@
 import pygame as pg
 import constants as con
-import sys
+
 #from slidersworking3 import Slider
 
 pg.init()
