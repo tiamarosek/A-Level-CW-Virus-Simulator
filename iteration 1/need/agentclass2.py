@@ -3,12 +3,17 @@ import math
 import constants as con
 import pygame as pg
 
+
+screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
+pg.display.set_caption('Virus Simulator')
+clock = pg.time.Clock()
+
 class Agent:
     def __init__(
         self,
         id: int,
         state: str,
-        compliant: bool,
+        #compliant: bool = True,
         x: float,
         y: float,
         infection_timer: int = 0,
@@ -17,13 +22,16 @@ class Agent:
 
         self.id = id#unique id of each agent
         self.state = state# e.g. "susceptible", "infected", "immune", "dead"
-        self.compliant = compliant#is agent compliant?
+        #self.compliant = compliant#is agent compliant?
         self.x = x #xpos of agent
         self.y = y #ypos of agent
         self.infection_timer = infection_timer #track time since infection
         self.speed = speed#speed of agent
         self.infection_radius = infection_radius #infection proximity range
-        self.radius = 4
+        self.radius = 4 #radius of agent
+        angle = random.uniform(0, 2 * math.pi) #angle of movement
+        self.vx = math.cos(angle)*self.speed #velocity in x direction
+        self.vy = math.sin(angle)*self.speed #velocity in y direction
     # -------------------- METHODS --------------------
 
     def move(self, width: int, height: int):
@@ -31,13 +39,48 @@ class Agent:
         if self.state == "dead":
             return
 
-        angle = random.uniform(0, 2 * math.pi)
-        self.x += math.cos(angle) * self.speed
-        self.y += math.sin(angle) * self.speed
+        # small random changes, not full reset
+        self.vx += random.uniform(-0.2, 0.2)
+        self.vy += random.uniform(-0.2, 0.2)
 
-        # Keep agent within simulation space
+        # normalise speed
+        mag = math.hypot(self.vx, self.vy)
+        if mag != 0:
+            self.vx = (self.vx / mag) * self.speed
+            self.vy = (self.vy / mag) * self.speed
+
+        self.x += self.vx
+        self.y += self.vy
+
+        #Keep agent within simulation space
         self.x = max(0, min(width, self.x))
         self.y = max(0, min(height, self.y))
+        
+        #-------boundary handling --------
+
+        #left wall
+        if self.x - self.radius < 0:
+            self.x = self.radius
+            self.vx *= -1  # reflect horizontally
+
+            # Right wall
+        elif self.x + self.radius > width:
+            self.x = width - self.radius
+            self.vx *= -1
+
+            # Top wall
+        if self.y - self.radius < 0:
+            self.y = self.radius
+            self.vy *= -1  # reflect vertically
+
+            # Bottom wall
+        elif self.y + self.radius > height:
+            self.y = height - self.radius
+            self.vy *= -1
+
+
+
+
 
     def update_state(self):
         """update infection timer, handle recovery"""
@@ -45,12 +88,12 @@ class Agent:
             self.infection_timer += 1
 
             #recover after fixed period
-            if self.infection_timer > 200:
+            if self.infection_timer > 2000:
                 self.state = "immune"
 
     def draw(self,screen):
         """draw agent"""
-
+        #control colour based on state
         if self.state == "infected":
             colour = con.RED
         elif self.state == "immune":
@@ -59,7 +102,7 @@ class Agent:
             colour = con.BLACK
         elif self.state == "susceptible":
             colour = con.BLUE
-
+        #render agent
         pg.draw.circle(screen, colour, (int(self.x), int(self.y)), self.radius)
 
 
@@ -101,7 +144,8 @@ def initialise_population(
         agent = Agent(
             id=i,
             x=x,
-            y=y
+            y=y,
+            state= 'susceptible'
         )
 
         populationArr.append(agent)
@@ -113,4 +157,40 @@ def initialise_population(
         agent.infection_timer = 0
 
     return populationArr
+
+agentArr =initialise_population(population_size=100,
+                                initial_infected=20,
+                                width=con.WIDTH, height=con.HEIGHT)
+
+
+running = True
+paused = False
+while running:
+    for event in pg.event.get():
+        if event.type == pg.QUIT:
+            running = False
+
+        elif event.type == pg.KEYDOWN:
+            if event.key == pg.K_SPACE:
+                paused = not paused
+
+
+
+
+
+            # Fill background
+    screen.fill(con.BG)
+    for agent in agentArr:
+        if not paused:
+            agent.move(con.WIDTH,con.HEIGHT)
+            agent.update_state()
+        agent.draw(screen)
+
+
+
+
+    pg.display.update()
+    clock.tick(60)
+
+pg.quit()
 
