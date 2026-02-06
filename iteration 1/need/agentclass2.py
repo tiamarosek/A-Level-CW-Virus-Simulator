@@ -106,6 +106,12 @@ class Agent:
             if self.immunity_timer > 2000:
                 self.state = 'susceptible'
 
+        #-------susceptible--------
+        if self.state == "susceptible":
+            self.speed = 1
+
+        #---------dead-------------
+
     def draw(self,screen):
         """draw agent"""
         #control colour based on state
