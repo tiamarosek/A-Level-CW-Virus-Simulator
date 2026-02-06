@@ -18,7 +18,8 @@ class Agent:
         y: float,
         infection_timer: int = 0,
         speed: float = 1.0,
-        infection_radius: float = 5.0):
+        infection_radius: float = 15,
+        infection_probability: float = 0.8,):
 
         self.id = id#unique id of each agent
         self.state = state# e.g. "susceptible", "infected", "immune", "dead"
@@ -32,6 +33,7 @@ class Agent:
         angle = random.uniform(0, 2 * math.pi) #angle of movement
         self.vx = math.cos(angle)*self.speed #velocity in x direction
         self.vy = math.sin(angle)*self.speed #velocity in y direction
+        self.infection_probability = infection_probability
     # -------------------- METHODS --------------------
 
     def move(self, width: int, height: int):
@@ -119,6 +121,23 @@ class Agent:
     def set_y(self,y):
         self.y = y
 
+    def check_proximity(self,other_agent):
+        xdist = abs(self.x - other_agent.x)
+        ydist = abs(self.y - other_agent.y)
+        distance = math.sqrt(xdist**2 + ydist**2)
+        return distance
+
+    def infect(self,other_agent):
+        if self.state != "infected":
+            return
+        if other_agent.state != "susceptible":
+            return
+
+        if self.check_proximity(other_agent) <= self.infection_radius:
+            if random.random() < self.infection_probability:
+                other_agent.state = "infected"
+                other_agent.update_state()
+
 
 #-----------initialise population func--------
 
@@ -164,30 +183,30 @@ agentArr =initialise_population(population_size=100,
 
 
 running = True
-paused = False
+paused = False #pause flag
 while running:
     for event in pg.event.get():
         if event.type == pg.QUIT:
             running = False
 
         elif event.type == pg.KEYDOWN:
-            if event.key == pg.K_SPACE:
-                paused = not paused
-
-
-
-
+            if event.key == pg.K_SPACE: #if space pressed
+                paused = not paused#toggle pause
 
             # Fill background
     screen.fill(con.BG)
     for agent in agentArr:
-        if not paused:
+        if not paused:#move and update agents only when not paused
             agent.move(con.WIDTH,con.HEIGHT)
             agent.update_state()
-        agent.draw(screen)
+        agent.draw(screen)#always draw agents
 
-
-
+#only run infection logic when simulation playing
+    if not paused:
+        for i,agent in enumerate(agentArr): #iterte through all agents using index
+            for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
+                agent.infect(other_agent)#attempt infect
+                other_agent.infect(agent)
 
     pg.display.update()
     clock.tick(60)
