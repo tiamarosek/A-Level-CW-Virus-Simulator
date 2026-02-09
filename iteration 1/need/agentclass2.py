@@ -4,9 +4,9 @@ import constants as con
 import pygame as pg
 
 
-screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
-pg.display.set_caption('Virus Simulator')
-clock = pg.time.Clock()
+#screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
+#pg.display.set_caption('Virus Simulator')
+#clock = pg.time.Clock()
 
 class Agent:
     def __init__(
@@ -210,34 +210,34 @@ agentArr =initialise_population(population_size=100,
                                 width=con.WIDTH, height=con.HEIGHT)
 
 
-running = True
-paused = False #pause flag
-while running:
-    for event in pg.event.get():
-        if event.type == pg.QUIT:
-            running = False
+# running = True
+# paused = False #pause flag
+# while running:
+#     for event in pg.event.get():
+#         if event.type == pg.QUIT:
+#             running = False
+#
+#         elif event.type == pg.KEYDOWN:
+#             if event.key == pg.K_SPACE: #if space pressed
+#                 paused = not paused#toggle pause
+#
+#             # Fill background
+#     screen.fill(con.BG)
+#     for agent in agentArr:
+#         if not paused:#move and update agents only when not paused
+#             agent.move(con.WIDTH,con.HEIGHT)
+#             agent.update_state()
+#         agent.draw(screen)#always draw agents
+#
+# #only run infection logic when simulation playing
+#     if not paused:
+#         for i,agent in enumerate(agentArr): #iterte through all agents using index
+#             for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
+#                 agent.infect(other_agent)#attempt infect
+#                 other_agent.infect(agent)
+#
+#     pg.display.update()
+#     clock.tick(60)
 
-        elif event.type == pg.KEYDOWN:
-            if event.key == pg.K_SPACE: #if space pressed
-                paused = not paused#toggle pause
-
-            # Fill background
-    screen.fill(con.BG)
-    for agent in agentArr:
-        if not paused:#move and update agents only when not paused
-            agent.move(con.WIDTH,con.HEIGHT)
-            agent.update_state()
-        agent.draw(screen)#always draw agents
-
-#only run infection logic when simulation playing
-    if not paused:
-        for i,agent in enumerate(agentArr): #iterte through all agents using index
-            for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
-                agent.infect(other_agent)#attempt infect
-                other_agent.infect(agent)
-
-    pg.display.update()
-    clock.tick(60)
-
-pg.quit()
+#pg.quit()
 
