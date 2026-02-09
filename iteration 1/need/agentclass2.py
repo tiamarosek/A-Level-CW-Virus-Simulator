@@ -21,7 +21,8 @@ class Agent:
         infection_radius: float = 15,
         infection_probability: float = 0.8,
         compliant: bool = True,
-        immunity_timer: int = 0,):
+        immunity_timer: int = 0,
+        ): # put death rate
 
         self.id = id#unique id of each agent
         self.state = state# e.g. "susceptible", "infected", "immune", "dead"
@@ -97,7 +98,11 @@ class Agent:
 
             #recover after fixed period
             if self.infection_timer > 2000:
-                self.state = "immune"
+                if random.random() < 0.5:
+                    self.state = "dead"
+                else:
+                    self.state = 'immune'
+
         #------immune----------
         if self.state == "immune":
             self.immunity_timer +=1
@@ -111,6 +116,10 @@ class Agent:
             self.speed = 1
 
         #---------dead-------------
+        if self.state == "dead":
+            self.speed = 0
+
+
 
     def draw(self,screen):
         """draw agent"""
