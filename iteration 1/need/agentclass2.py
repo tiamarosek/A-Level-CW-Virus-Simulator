@@ -41,7 +41,7 @@ class Agent:
         self.immunity_timer = immunity_timer
     # -------------------- METHODS --------------------
 
-    def move(self, width: int, height: int):
+    def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int):
         """Random movement unless dead."""
         if self.state == "dead":
             return
@@ -60,31 +60,47 @@ class Agent:
         self.y += self.vy
 
         #Keep agent within simulation space
-        self.x = max(0, min(width, self.x))
-        self.y = max(0, min(height, self.y))
+       # self.x = max(0, min(width, self.x))
+       # self.y = max(0, min(height, self.y))
         
         #-------boundary handling --------
+        #
+        # #left wall
+        # if self.x - self.radius < 0:
+        #     self.x = self.radius
+        #     self.vx *= -1  # reflect horizontally
+        #
+        #     # Right wall
+        # elif self.x + self.radius > width:
+        #     self.x = width - self.radius
+        #     self.vx *= -1
+        #
+        #     # Top wall
+        # if self.y - self.radius < 0:
+        #     self.y = self.radius
+        #     self.vy *= -1  # reflect vertically
+        #
+        #     # Bottom wall
+        # elif self.y + self.radius > height:
+        #     self.y = height - self.radius
+        #     self.vy *= -1
 
-        #left wall
-        if self.x - self.radius < 0:
-            self.x = self.radius
-            self.vx *= -1  # reflect horizontally
-
-            # Right wall
-        elif self.x + self.radius > width:
-            self.x = width - self.radius
+        # left boundary
+        if self.x - self.radius < sim_left:
+            self.x = sim_left + self.radius
             self.vx *= -1
-
-            # Top wall
-        if self.y - self.radius < 0:
-            self.y = self.radius
-            self.vy *= -1  # reflect vertically
-
-            # Bottom wall
-        elif self.y + self.radius > height:
-            self.y = height - self.radius
+        # right boundary
+        elif self.x + self.radius > sim_right:
+            self.x = sim_right - self.radius
+            self.vx *= -1
+        # top boundary
+        if self.y - self.radius < sim_top:
+            self.y = sim_top + self.radius
             self.vy *= -1
-
+        # bottom boundary
+        elif self.y + self.radius > sim_bottom:
+            self.y = sim_bottom - self.radius
+            self.vy *= -1
 
 
 

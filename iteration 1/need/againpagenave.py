@@ -445,7 +445,7 @@ def draw_simulation_screen():
 
     for agent in agentArr:
         if not paused:#move and update agents only when not paused
-            agent.move(sim_width,sim_height)
+            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom)
             agent.update_state()
         agent.draw(screen)#always draw agents
 
