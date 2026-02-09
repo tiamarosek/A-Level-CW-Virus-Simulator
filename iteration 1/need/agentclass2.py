@@ -204,10 +204,10 @@ def initialise_population(
         agent.infection_timer = 0
 
     return populationArr
-
-agentArr =initialise_population(population_size=100,
-                                initial_infected=20,
-                                width=con.WIDTH, height=con.HEIGHT)
+#
+# agentArr =initialise_population(population_size=100,
+#                                 initial_infected=20,
+#                                 width=con.WIDTH, height=con.HEIGHT)
 
 
 # running = True

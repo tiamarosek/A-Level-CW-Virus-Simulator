@@ -1,5 +1,5 @@
 import pygame as pg
-
+import agentclass2 as agents
 #from pygame.draw_py import draw_line
 
 #import sys
@@ -393,6 +393,10 @@ vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_po
 
 sim_next= nextButton
 
+agentArr =agents.initialise_population(population_size=100,
+                                initial_infected=20,
+                                width=sim_width, height=sim_height)
+
 def draw_simulation_screen():
 
     """Draw page where simulation takes place."""
@@ -400,7 +404,6 @@ def draw_simulation_screen():
     screen.fill(con.BG)
 
     pg.display.set_caption("Virus Simulator - Simulation Page")
-
 
     pg.draw.rect(screen,con.WHITE,simulation_area,)
     pg.draw.rect(screen, con.BLACK, simulation_area, width=3)
@@ -440,14 +443,18 @@ def draw_simulation_screen():
         slider.render(screen)  # display slider
         slider.display_value(screen)#display slider value
 
+    for agent in agentArr:
+        if not paused:#move and update agents only when not paused
+            agent.move(sim_width,sim_height)
+            agent.update_state()
+        agent.draw(screen)#always draw agents
 
-
-
-
-
-
-
-
+    #only run infection logic when simulation playing
+    if not paused:
+        for i,agent in enumerate(agentArr): #iterte through all agents using index
+            for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
+                agent.infect(other_agent)#attempt infect
+                other_agent.infect(agent)
 
 
 
@@ -567,6 +574,7 @@ def draw_pause_page():
 
 
 simulation_running = False
+paused = False
 
 while running:
     for event in pg.event.get():
