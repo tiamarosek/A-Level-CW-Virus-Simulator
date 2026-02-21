@@ -4,6 +4,8 @@ import agentclass2 as agents
 
 #import sys
 import constants as con
+from testing import simulation_running
+
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -16,6 +18,17 @@ clock = pg.time.Clock()
 running = True
 current_page = 'launch_page'
 previous_page = 'launch_page'
+
+TIMESTEPS_PER_DAY = 3 #1 day = 3 timesteps
+STEP_DURATION_MS = 400     # real time per timestep (tuning parameter)
+
+time_step = 0              # counts timesteps
+day = 0                    # counts days
+elapsed_time = 0
+max_days = 100
+paused=False
+simulation_running = False
+
 
 launch_button_size = 200
 launch_button_rect = pg.Rect(
@@ -144,6 +157,9 @@ class Button:
                 return True#tells program button has been clicked
 
         return False#if any of the conditions fail, button not marked as clicked
+
+    def set_text(self,text):
+        self.text = text
 #------------slider class---------
 class Slider:
     def __init__(
@@ -284,7 +300,7 @@ simulation_area = pg.Rect(
 )
 
 day_banner = Button(
-txt="DAY: 0",
+txt=f"DAY: {day}",
     x_pos=con.X_center - int(con.WIDTH * 0.5) // 2,
     y_pos=int(con.HEIGHT * 0.03),
     pWidth=int(con.WIDTH * 0.5),
@@ -393,13 +409,16 @@ vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_po
 
 sim_next= nextButton
 
-agentArr =agents.initialise_population(population_size=100,
+agentArr =agents.initialise_population(population_size=100, #create an array of agents,
                                 initial_infected=20,
-                                width=sim_width, height=sim_height)
+                               x_min=simulation_area.left,
+                               y_min=simulation_area.top,
+                               x_max=simulation_area.right,
+                               y_max=simulation_area.bottom)
 
 def draw_simulation_screen():
-
     """Draw page where simulation takes place."""
+    global time_step, elapsed_time, simulation_running, TIMESTEPS_PER_DAY, day, paused, real_time #persist globally
     # Fill page with background colour
     screen.fill(con.BG)
 
@@ -413,8 +432,6 @@ def draw_simulation_screen():
     stats_panel.draw()
     run_simulation_button.draw()
     intervention_panel.draw()
-
-
 
     intervention_text = con.FONT_LARGE.render("Interventions", True, con.WHITE)
     screen.blit(intervention_text, (intervention_panel.x_pos, intervention_panel.y_pos+10))
@@ -443,19 +460,44 @@ def draw_simulation_screen():
         slider.render(screen)  # display slider
         slider.display_value(screen)#display slider value
 
+    # for agent in agentArr:
+    #     if not paused:  # move and update agents only when not paused
+    #         agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom)
+    #         agent.update_state()
+    #     #agent.draw(screen)  # always draw agents
+
+
+    if simulation_running and not paused:
+
+        elapsed_time +=real_time
+
+        while elapsed_time >=STEP_DURATION_MS:
+            elapsed_time -= STEP_DURATION_MS
+            time_step += 1
+            # if not paused: #move and update agents only when not paused
+            for agent in agentArr:
+                if not paused:
+                    agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom)
+                    agent.update_state()
+
+            for i,agent in enumerate(agentArr): #iterte through all agents using index
+                for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
+                    agent.infect(other_agent)#attempt infect
+                    other_agent.infect(agent)
+
+            # Debug: print every time we increment a day
+            if time_step % TIMESTEPS_PER_DAY == 0:
+                print(f"DAY INCREMENTED: Day {int(day)}, Timestep {time_step}")
+
     for agent in agentArr:
-        if not paused:#move and update agents only when not paused
-            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom)
-            agent.update_state()
-        agent.draw(screen)#always draw agents
+        agent.draw(screen)
 
-    #only run infection logic when simulation playing
-    if not paused:
-        for i,agent in enumerate(agentArr): #iterte through all agents using index
-            for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
-                agent.infect(other_agent)#attempt infect
-                other_agent.infect(agent)
 
+    day_banner.set_text(f"DAY: {day}")
+    day_banner.draw()
+    print(day) #debugging tool
+    # for agent in agentArr:
+    #     agent.draw(screen)
 
 
 def draw_launch_page():
@@ -573,8 +615,8 @@ def draw_pause_page():
         button.draw()
 
 
-simulation_running = False
-paused = False
+#simulation_running = False
+#paused = False
 
 while running:
     for event in pg.event.get():
@@ -686,7 +728,7 @@ while running:
     elif current_page == 'pause_page':
         draw_pause_page()
     pg.display.update()
-    clock.tick(60)
+    real_time=clock.tick(60)
 
 
 

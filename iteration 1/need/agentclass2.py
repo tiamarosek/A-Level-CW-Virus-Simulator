@@ -22,6 +22,7 @@ class Agent:
         infection_probability: float = 0.8,
         compliant: bool = True,
         immunity_timer: int = 0,
+        death_rate: float = 0.5,
         ): # put death rate
 
         self.id = id#unique id of each agent
@@ -39,6 +40,7 @@ class Agent:
         self.infection_probability = infection_probability
         self.compliant = compliant
         self.immunity_timer = immunity_timer
+        self.death_rate = death_rate
     # -------------------- METHODS --------------------
 
     def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int):
@@ -114,7 +116,7 @@ class Agent:
 
             #recover after fixed period
             if self.infection_timer > 2000:
-                if random.random() < 0.5:
+                if random.random() < self.death_rate:
                     self.state = "dead"
                 else:
                     self.state = 'immune'
@@ -188,8 +190,10 @@ class Agent:
 def initialise_population(
         population_size: int,
         initial_infected: int,
-        width: int,
-        height: int
+        x_min,
+        y_min,
+        x_max,
+        y_max
 ):
     """
     Creates a list of Agent objects,
@@ -201,8 +205,8 @@ def initialise_population(
 
     for i in range(population_size): #iterate through populationArr
         #  assign Random initial position to each agent
-        x = random.uniform(0, width)
-        y = random.uniform(0, height)
+        x = random.uniform(x_min, x_max)
+        y = random.uniform(y_min, y_max)
 
         agent = Agent(
             id=i,
