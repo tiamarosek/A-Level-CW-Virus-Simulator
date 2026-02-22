@@ -25,7 +25,8 @@ class Agent:
         death_rate: float = 0.5,
         immunity_rate: float = 0.5,
         historic: bool = False,
-        infection_length: int = 2000
+        infection_length: int = 2000,
+        immunity_duration: int=20
         ):
 
         self.id = id#unique id of each agent
@@ -47,6 +48,7 @@ class Agent:
         self.immunity_rate = immunity_rate
         self.historic = historic
         self.infection_length = infection_length
+        self.immunity_duaration = immunity_duration
     # -------------------- METHODS --------------------
 
     def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult):
@@ -132,7 +134,7 @@ class Agent:
             self.immunity_timer +=1
 
             #mutation
-            if self.immunity_timer > 2000:
+            if self.immunity_timer > self.immunity_duaration:
                 self.state = 'susceptible'
 
         #-------susceptible--------
@@ -175,8 +177,32 @@ class Agent:
                 f"immunity_duration={self.immunity_timer}, "
                 f"immunity_rate={self.immunity_rate}>")
 
+    def set_custom_param(self,customSlidersArr):
+        #read values from sliders and returns parameters to use
+        self.population_size= customSlidersArr[0].get_value()
+        self.initial_infected= customSlidersArr[1].get_value()
+        self.infection_probability= customSlidersArr[2].get_value()
+        self.death_rate= customSlidersArr[3].get_value()
+        self.immunity_duration= customSlidersArr[7].get_value() #not working
+        self.infection_length= customSlidersArr[8].get_value()
+        print('using custom parameters') #debugging
+
+    def display_vals(self):
+        print(f'''
+        {self.infection_probability} +
+        {self.compliant }+
+        {self.death_rate }+
+        {self.immunity_rate}+ 
+        {self.infection_length}+
+        {self.immunity_duaration} ''')
 
 
+
+   #--------get methods---------------
+    def getPopulationSize(self):
+        return self.population_size
+    def getInitialInfected(self):
+        return self.initial_infected
 
     #-----set methods-------------------:
 

@@ -24,6 +24,8 @@ simulation_running = False
 agentArr = []
 current_speed_mult = 1
 historic_virus = 0
+population_size = 0
+initial_infected = 0
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -280,8 +282,8 @@ Slider((sliders_x, sliders_y+560), (500, 20), 10, 1, 100000,'Immunity Period (Da
 Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True)
         ]
 #array of sliders for historic page
-historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 100 ,'Label1', True),
-Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
+historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 200 ,'Population Size', True),
+Slider((sliders_x-650, sliders_y+105), (500, 20), 10, 0, 150,'Initial Infected',True),
 ]
 #array of buttobs for historic page
 historicButtonsArr = [
@@ -523,10 +525,11 @@ def draw_menu_page():
         btn.draw()
 
 def draw_custom_virus_page():
+    global historic_virus
     pg.display.set_caption("Virus Simulator - Custom Parameters")
     mouse_pos = pg.mouse.get_pos()
     mouse = pg.mouse.get_pressed()
-
+    historic_virus = 0
     screen.fill(con.BG)
 
     for slider in customSlidersArr:
@@ -658,6 +661,8 @@ while running:
 
                 if nextButton.check_click(event):
                     previous_page = current_page
+                    population_size = historicSlidersArr[0].get_value()
+                    initial_infected = historicSlidersArr[1].get_value()
                     current_page = 'simulation_page'
                 elif backButton.check_click(event):
 
@@ -681,8 +686,10 @@ while running:
                             nextButton.enabled = True
                     if nextButton.check_click(event):
                        #insert_test_input(user_text)
-                       previous_page = current_page
+                        previous_page = current_page
                         save_simulation(user_text,customSlidersArr)
+                        population_size = customSlidersArr[0].get_value()
+                        initial_infected = customSlidersArr[1].get_value()
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
             elif current_page == 'simulation_page':
@@ -693,13 +700,17 @@ while running:
                 vaccineButton.enabled = simulation_running
                 if run_simulation_button.check_click(event):
                     if not simulation_running:
+
                         if len(agentArr) ==0:
-                            agentArr = agents.initialise_population(population_size=100,  # create an array of agents,
-                                                                    initial_infected=20,
+
+                            agentArr = agents.initialise_population(population_size,  # create an array of agents,
+                                                                    initial_infected,
                                                                     x_min=simulation_area.left,
                                                                     y_min=simulation_area.top,
                                                                     x_max=simulation_area.right,
                                                                     y_max=simulation_area.bottom)
+
+
                         if historic_virus !=0:
                             print('chosing virus')
                             if historic_virus ==1:
@@ -711,6 +722,11 @@ while running:
                             for agent in agentArr:
                                 agent.set_historic_param(virus_name, virus_dict)
 
+                        else:
+                            print('working')
+                            for agent in agentArr:
+                                agent.set_custom_param(customSlidersArr)
+
                     simulation_running = not simulation_running
 
                     lockdownButton.enabled = simulation_running
@@ -719,6 +735,7 @@ while running:
 
                     if simulation_running:
                         print('running simulation')
+                        agentArr[0].display_vals()
                     else:
                         current_page = 'pause_page'
                 if lockdownButton.check_click(event):

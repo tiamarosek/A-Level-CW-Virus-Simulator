@@ -92,3 +92,26 @@ def save_simulation(simulation_name_input,customSlidersArr):
 
     except Exception as e:
         print("Error saving simulation:", e)
+
+    def load_simulation_params(sim_name):
+        conn = sqlite3.connect("VirusSimulatorDB.db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM saved_simulations WHERE sim_name=?", (sim_name,))
+        row = cursor.fetchone() #fetch row
+        conn.close()
+
+        if row is None:
+            print("Simulation not found!")
+            return None
+
+        #set parameter values
+        loaded_params_dict = {
+            "population_size": row[1],
+            "initial_infected": row[2],
+            "infection_probability": row[3],
+            "death_rate": row[4],
+            "infection_duration": row[5],
+            "infection_period": row[6]
+        }
+
+        return loaded_params_dict
