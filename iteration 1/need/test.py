@@ -7,6 +7,7 @@ import constants as con
 #import sqlite3
 from databasetest import load_viruses
 from databasetest import insert_test_input
+from databasetest import save_simulation
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -268,11 +269,15 @@ sliders_x =con.X_center+650 #x co-ord of sliders to be place
 sliders_y =con.Y_center #y co-ord of sliders to be placed
 #array of sliders of custom page
 customSlidersArr = [
-            Slider((sliders_x, sliders_y+35), (500, 20), 0.5, 0, 100 ,'Label1', True),
-Slider((sliders_x, sliders_y+110), (500, 20), 0.5, 0, 100,'Label2'),
-Slider((sliders_x, sliders_y+185), (500, 20), 0.5, 0, 100,'Label3', True),
-Slider((sliders_x, sliders_y+260), (500, 20), 0.5, 0, 100,'Label4'),
-Slider((sliders_x, sliders_y+335), (500, 20), 0.5, 0, 100,'Label5')
+            Slider((sliders_x, sliders_y+35), (500, 20), 50, 10, 200 ,'Population Size', True),
+Slider((sliders_x, sliders_y+110), (500, 20), 3, 1, 170,'Initial Number of Infected Agents',True),
+Slider((sliders_x, sliders_y+185), (500, 20), 0.05, 0, 1,'Infection Rate'),
+Slider((sliders_x, sliders_y+260), (500, 20), 0.01, 0, 1,'Death Rate'),
+Slider((sliders_x, sliders_y+335), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
+Slider((sliders_x, sliders_y+410), (500, 20), 365, 10, 100000,'Duration in Days',True),
+Slider((sliders_x, sliders_y+485), (500, 20), 30, 10, 95,'Hospital Capacity (%)'),
+Slider((sliders_x, sliders_y+560), (500, 20), 10, 1, 100000,'Immunity Period (Days)',True),
+Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True)
         ]
 #array of sliders for historic page
 historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 100 ,'Label1', True),
@@ -652,6 +657,7 @@ while running:
                     print('saved')
 
                 if nextButton.check_click(event):
+                    previous_page = current_page
                     current_page = 'simulation_page'
                 elif backButton.check_click(event):
 
@@ -674,7 +680,9 @@ while running:
                             virus_name_box.text = ""#clear text
                             nextButton.enabled = True
                     if nextButton.check_click(event):
-                        insert_test_input(user_text)
+                       #insert_test_input(user_text)
+                       previous_page = current_page
+                        save_simulation(user_text,customSlidersArr)
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
             elif current_page == 'simulation_page':

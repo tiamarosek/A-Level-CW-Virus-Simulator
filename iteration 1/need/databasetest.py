@@ -1,10 +1,13 @@
 # database.py
 import sqlite3
 
+#from testing import customSlidersArr
+
 
 def load_viruses(db_path="VirusSimulatorDB.db"):
     """Load virus data from SQLite and return as a dictionary."""
     conn = sqlite3.connect(db_path) #connect to the DB
+    conn.execute("PRAGMA foreign_keys = ON")  # enable Fk
     cursor = conn.cursor() #create a cursor to execute SQL queries
 
     cursor.execute("SELECT * FROM virus")#retrieve all records from virus table
@@ -28,6 +31,7 @@ def load_viruses(db_path="VirusSimulatorDB.db"):
 def insert_test_input(text_value,db_name="VirusSimulatorDB.db"):
     """Insert test input into database."""
     conn = sqlite3.connect(db_name)  # connect to the DB
+    #conn.execute("PRAGMA foreign_keys = ON") #enable Fk
     cursor = conn.cursor()  # create a cursor to execute SQL queries
 
     cursor.execute(
@@ -37,3 +41,54 @@ def insert_test_input(text_value,db_name="VirusSimulatorDB.db"):
 
     conn.commit()
     conn.close()
+
+def save_simulation(simulation_name_input,customSlidersArr):
+
+    #global customSlidersArr
+    conn = sqlite3.connect("VirusSimulatorDB.db")  # connect to the DB
+    conn.execute("PRAGMA foreign_keys = ON")  # enable Fk
+    cursor = conn.cursor()  # create a cursor to execute SQL queries
+    # reorder to match database
+    slider_values = [
+        int(customSlidersArr[0].get_value()),  # population_size
+        int(customSlidersArr[1].get_value()),  # initial_infected
+        float(customSlidersArr[2].get_value()),  # infection_rate
+        float(customSlidersArr[3].get_value()),  # death_rate
+        int(customSlidersArr[4].get_value()),  # budget
+        int(customSlidersArr[5].get_value()),  # duration_days
+        int(customSlidersArr[6].get_value()),  # hospital_capacity
+        int(customSlidersArr[7].get_value()),  # immunity_period
+        int(customSlidersArr[8].get_value()),  # infection_period
+    ]
+
+    population_size = slider_values[0]
+    initial_infected = slider_values[1]
+
+    #VALIDATION
+    if initial_infected > population_size:
+        print("Error: Initial infected cannot exceed population size.")
+        return  # STOP function here
+
+    #continues only if validation passed
+    try:
+        cursor.execute("""
+            INSERT INTO simulation (
+                simulation_name,
+                population_size,
+                initial_infected,
+                infection_rate,
+                death_rate,
+                budget,
+                duration_days,
+                hospital_capacity,
+                immunity_period,
+                infection_period
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (simulation_name_input, *slider_values))
+
+        conn.commit() #commit to save changes
+        print("Simulation saved successfully.") #feedbacl
+
+    except Exception as e:
+        print("Error saving simulation:", e)
