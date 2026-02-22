@@ -23,3 +23,17 @@ def load_viruses(db_path="VirusSimulatorDB.db"):
 
     conn.close() #close DB
     return virus_dict #return dictionary
+
+
+def insert_test_input(text_value,db_name="VirusSimulatorDB.db"):
+    """Insert test input into database."""
+    conn = sqlite3.connect(db_name)  # connect to the DB
+    cursor = conn.cursor()  # create a cursor to execute SQL queries
+
+    cursor.execute(
+        "INSERT INTO testinput (nameofvirus) VALUES (?)",
+        (text_value,) #insert value into data base
+    )
+
+    conn.commit()
+    conn.close()

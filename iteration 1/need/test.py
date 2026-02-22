@@ -1,11 +1,12 @@
 import pygame as pg
 import agentclass2 as agents
 #from pygame.draw_py import draw_line
-
+import textbox
 #import sys
 import constants as con
 #import sqlite3
 from databasetest import load_viruses
+from databasetest import insert_test_input
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -26,6 +27,12 @@ historic_virus = 0
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
 
+virus_name_box = textbox.TextBox(
+    x=con.WIDTH//2 -200,
+    y=con.HEIGHT -60 ,
+    w=400,
+    h=50
+)
 
 
 
@@ -516,11 +523,13 @@ def draw_custom_virus_page():
     mouse = pg.mouse.get_pressed()
 
     screen.fill(con.BG)
+
     for slider in customSlidersArr:
         if slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:#if mouse clicked on slider bar
             slider.move_slider(mouse_pos)#move slider knob
         slider.render(screen)#display slider
         slider.display_value(screen)#display slider value
+    virus_name_box.draw(screen)
     backButton.draw()
     saveButton.draw()
     nextButton.draw()
@@ -605,6 +614,9 @@ while running:
         if event.type == pg.QUIT:
             running = False
 
+        if current_page == 'custom_virus':
+            virus_name_box.handle_event(event)
+
         if event.type == pg.MOUSEBUTTONDOWN:
 
             # ---------------- LAUNCH PAGE ----------------
@@ -647,12 +659,22 @@ while running:
             # ---------------- CUSTOM VIRUS PAGE ----------------
             elif current_page == 'custom_virus':
 
+                    #virus_name_box.handle_event(event)
+
                     if backButton.check_click(event):
                         current_page = 'menu_page'
                     if saveButton.check_click(event):
-                        print('saved')
-                        nextButton.enabled = True
+                        user_text = virus_name_box.text.strip()
+
+                        if user_text == "":#validation
+                            print("Cannot save empty input")
+                        else:
+
+                           # print("Saved to database:", user_text)
+                            virus_name_box.text = ""#clear text
+                            nextButton.enabled = True
                     if nextButton.check_click(event):
+                        insert_test_input(user_text)
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
             elif current_page == 'simulation_page':

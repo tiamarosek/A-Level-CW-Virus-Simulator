@@ -37,20 +37,22 @@ class TextBox:
         else:
             print("Valid input:", self.text)
             self.error_message = ""
-            self.text = ""  # Clear only if valid
+            #self.text = ""  # Clear only if valid
 
     def draw(self, surface):
         txt_surface = self.font.render(self.text, True, (0, 0, 0))
         surface.blit(txt_surface, (self.rect.x + 5, self.rect.y + 5))
         pg.draw.rect(surface, self.colour, self.rect, 2)
+        label = self.font.render('enter name of virus:', True, (con.BLACK))
+        surface.blit(label, (self.rect.x, self.rect.y - 60))
 
         # Draw error message if exists
         if self.error_message:
-            error_surface = self.error_font.render(self.error_message, True, (255, 0, 0))
+            error_surface = self.error_font.render(self.error_message, True, (con.RED))
             surface.blit(error_surface, (self.rect.x, self.rect.y - 30))
 
 
-textbox = TextBox(200, 250, 400, 50)
+#textbox = TextBox(200, 250, 400, 50)
 
 # running = True
 # while running:
