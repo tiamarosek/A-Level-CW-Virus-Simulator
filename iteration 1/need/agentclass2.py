@@ -23,7 +23,10 @@ class Agent:
         compliant: bool = True,
         immunity_timer: int = 0,
         death_rate: float = 0.5,
-        ): # put death rate
+        immunity_rate: float = 0.5,
+        historic: bool = False,
+        infection_length: int = 2000
+        ):
 
         self.id = id#unique id of each agent
         self.state = state# e.g. "susceptible", "infected", "immune", "dead"
@@ -41,9 +44,12 @@ class Agent:
         self.compliant = compliant
         self.immunity_timer = immunity_timer
         self.death_rate = death_rate
+        self.immunity_rate = immunity_rate
+        self.historic = historic
+        self.infection_length = infection_length
     # -------------------- METHODS --------------------
 
-    def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int):
+    def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult):
         """Random movement unless dead."""
         if self.state == "dead":
             return
@@ -55,8 +61,8 @@ class Agent:
         # normalise speed
         mag = math.hypot(self.vx, self.vy)
         if mag != 0:
-            self.vx = (self.vx / mag) * self.speed
-            self.vy = (self.vy / mag) * self.speed
+            self.vx = (self.vx / mag) * self.speed * speed_mult
+            self.vy = (self.vy / mag) * self.speed * speed_mult
 
         self.x += self.vx
         self.y += self.vy
@@ -115,7 +121,7 @@ class Agent:
             self.speed = 0.5 #change all stay slow
 
             #recover after fixed period
-            if self.infection_timer > 2000:
+            if self.infection_timer > self.infection_length:
                 if random.random() < self.death_rate:
                     self.state = "dead"
                 else:
@@ -152,6 +158,24 @@ class Agent:
             colour = con.BLUE
         #render agent
         pg.draw.circle(screen, colour, (int(self.x), int(self.y)), self.radius)
+
+    def set_historic_param(self,virus_name,virus_dict): #sets historical parameters
+        virus_data = virus_dict[virus_name] #dictionary of virus table
+        #retrieve parameters from data base
+        self.infection_probability =virus_data["infection_rate"]
+        self.death_rate = virus_data["mortality_rate"]
+        self.immunity_timer =virus_data["immunity_duration"]
+        self.immunity_rate= virus_data["immunity_rate"]
+        self.infection_length = virus_data["infection_timer"]
+
+        #print for debugging
+        print (f"infection_rate={self.infection_probability}, "
+                f"mortality_rate={self.death_rate}, "
+                f"infection_length={self.infection_length}, "
+                f"immunity_duration={self.immunity_timer}, "
+                f"immunity_rate={self.immunity_rate}>")
+
+
 
 
     #-----set methods-------------------:
@@ -224,40 +248,3 @@ def initialise_population(
         agent.infection_timer = 0
 
     return populationArr
-#
-# agentArr =initialise_population(population_size=100,
-#                                 initial_infected=20,
-#                                 width=con.WIDTH, height=con.HEIGHT)
-
-
-# running = True
-# paused = False #pause flag
-# while running:
-#     for event in pg.event.get():
-#         if event.type == pg.QUIT:
-#             running = False
-#
-#         elif event.type == pg.KEYDOWN:
-#             if event.key == pg.K_SPACE: #if space pressed
-#                 paused = not paused#toggle pause
-#
-#             # Fill background
-#     screen.fill(con.BG)
-#     for agent in agentArr:
-#         if not paused:#move and update agents only when not paused
-#             agent.move(con.WIDTH,con.HEIGHT)
-#             agent.update_state()
-#         agent.draw(screen)#always draw agents
-#
-# #only run infection logic when simulation playing
-#     if not paused:
-#         for i,agent in enumerate(agentArr): #iterte through all agents using index
-#             for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
-#                 agent.infect(other_agent)#attempt infect
-#                 other_agent.infect(agent)
-#
-#     pg.display.update()
-#     clock.tick(60)
-
-#pg.quit()
-

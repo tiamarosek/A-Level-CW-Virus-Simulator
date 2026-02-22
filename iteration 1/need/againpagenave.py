@@ -644,12 +644,15 @@ while running:
                 #nextButton.enabled = False
                 for button in historicButtonsArr:
                         if button.check_click(event):
-                            if button.text == 'Virus 1':
+                            if button.text == 'COVID-19':
                                 print('simulating virus 1')
-                            if button.text == 'Virus 2':
+                                historic_virus =1
+                            if button.text == 'EBOLA':
                                 print('simulating virus 2')
-                            if button.text == 'Virus 3':
+                                historic_virus =2
+                            if button.text == 'HIV':
                                 print('simulating virus 3')
+                                historic_virus =3
                 if saveButton.check_click(event):
                     nextButton.enabled = True
                     print('saved')

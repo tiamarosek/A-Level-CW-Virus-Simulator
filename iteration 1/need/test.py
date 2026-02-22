@@ -4,6 +4,8 @@ import agentclass2 as agents
 
 #import sys
 import constants as con
+#import sqlite3
+from databasetest import load_viruses
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -19,6 +21,14 @@ previous_page = 'launch_page'
 simulation_running = False
 agentArr = []
 current_speed_mult = 1
+historic_virus = 0
+
+# Load all virus data from database once
+virus_dict = load_viruses("VirusSimulatorDB.db")
+
+
+
+
 
 launch_button_size = 200
 launch_button_rect = pg.Rect(
@@ -27,6 +37,7 @@ launch_button_rect = pg.Rect(
     launch_button_size,
     launch_button_size
 )
+
 
 #----button class------------
 class Button:
@@ -262,9 +273,9 @@ Slider((sliders_x-650, sliders_y+105), (500, 20), 0.5, 0, 100,'Label2'),
 ]
 #array of buttobs for historic page
 historicButtonsArr = [
-Button('Virus 1',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
-Button('Virus 2',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
-Button('Virus 3',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen,  con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False)
+Button('COVID-19',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
+Button('EBOLA',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
+Button('HIV',((3 * con.WIDTH) // 4) , con.HEIGHT // 7 +300, 150,100,screen,  con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False)
 ]
 
 
@@ -399,6 +410,7 @@ sim_next= nextButton
 def draw_simulation_screen():
 
     """Draw page where simulation takes place."""
+    global current_speed_mult
     # Fill page with background colour
     screen.fill(con.BG)
 
@@ -443,9 +455,10 @@ def draw_simulation_screen():
         slider.render(screen)  # display slider
         slider.display_value(screen)#display slider value
 
+    current_speed_mult = SimulationPageSlidersArr[0].get_value()
     for agent in agentArr:
         if simulation_running:#move and update agents only when not paused
-            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom)
+            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom,current_speed_mult)
             agent.update_state()
         agent.draw(screen)#always draw agents
 
@@ -578,14 +591,14 @@ day_timer = 0
 def update_day():
     global current_day, day_timer
     if simulation_running:
-        print("Timer:", day_timer)
-        print("Day:", current_day)
+        #print("Timer:", day_timer)
+        #print("Day:", current_day)
         day_timer += 1
         if day_timer >= 60:
             current_day += 1
             day_timer = 0
 
-
+#current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
 while running:
     for event in pg.event.get():
@@ -613,12 +626,15 @@ while running:
                 #nextButton.enabled = False
                 for button in historicButtonsArr:
                         if button.check_click(event):
-                            if button.text == 'Virus 1':
+                            if button.text == 'COVID-19':
                                 print('simulating virus 1')
-                            if button.text == 'Virus 2':
+                                historic_virus =1
+                            if button.text == 'EBOLA':
                                 print('simulating virus 2')
-                            if button.text == 'Virus 3':
+                                historic_virus = 2
+                            if button.text == 'HIV':
                                 print('simulating virus 3')
+                                historic_virus = 3
                 if saveButton.check_click(event):
                     nextButton.enabled = True
                     print('saved')
@@ -654,6 +670,17 @@ while running:
                                                                     y_min=simulation_area.top,
                                                                     x_max=simulation_area.right,
                                                                     y_max=simulation_area.bottom)
+                        if historic_virus !=0:
+                            print('chosing virus')
+                            if historic_virus ==1:
+                                virus_name = 'COVID-19'
+                            elif historic_virus ==2:
+                                virus_name = 'EBOLA'
+                            elif historic_virus ==3:
+                                virus_name = 'HIV'
+                            for agent in agentArr:
+                                agent.set_historic_param(virus_name, virus_dict)
+
                     simulation_running = not simulation_running
 
                     lockdownButton.enabled = simulation_running
@@ -701,13 +728,13 @@ while running:
     elif current_page == 'simulation_page':
         draw_simulation_screen()
         update_day()
-        print(current_day)
+        #print(current_day)
     elif current_page == 'dashboard_page':
         draw_dashboard_page()
     elif current_page == 'pause_page':
         draw_pause_page()
     pg.display.update()
-    clock.tick(60)
+    clock.tick(60*current_speed_mult)
 
 
 
