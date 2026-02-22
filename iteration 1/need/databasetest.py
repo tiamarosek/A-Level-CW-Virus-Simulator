@@ -4,16 +4,16 @@ import sqlite3
 
 def load_viruses(db_path="VirusSimulatorDB.db"):
     """Load virus data from SQLite and return as a dictionary."""
-    conn = sqlite3.connect(db_path)
-    cursor = conn.cursor()
+    conn = sqlite3.connect(db_path) #connect to the DB
+    cursor = conn.cursor() #create a cursor to execute SQL queries
 
-    cursor.execute("SELECT * FROM virus")
-    viruses = cursor.fetchall()
+    cursor.execute("SELECT * FROM virus")#retrieve all records from virus table
+    viruses = cursor.fetchall() #fetches all rows returned and stores them
 
-    virus_dict = {}
-    for v in viruses:
+    virus_dict = {} #empty dictionary to store virus data
+    for v in viruses: #iterate through records
         virus_id, name, infection_rate, mortality_rate, immunity_duration, immunity_rate, infection_timer = v
-        virus_dict[name] = {
+        virus_dict[name] = { #store rel attributes in dict
             "infection_rate": infection_rate,
             "mortality_rate": mortality_rate,
             "immunity_duration": immunity_duration,
@@ -21,5 +21,5 @@ def load_viruses(db_path="VirusSimulatorDB.db"):
             "infection_timer": infection_timer
         }
 
-    conn.close()
-    return virus_dict
+    conn.close() #close DB
+    return virus_dict #return dictionary
