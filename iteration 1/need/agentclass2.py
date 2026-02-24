@@ -8,6 +8,7 @@ from databasetest import load_agent_params
 #screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
 #pg.display.set_caption('Virus Simulator')
 #clock = pg.time.Clock()
+#sim_name = None
 
 class Agent:
     def __init__(
@@ -41,7 +42,7 @@ class Agent:
                 print('loaded parameters')
         else:
             self.infection_length = infection_length
-            self.immunity_duaration = immunity_duration
+            self.immunity_duration = immunity_duration
             self.death_rate = death_rate
             self.infection_probability = infection_probability
 
