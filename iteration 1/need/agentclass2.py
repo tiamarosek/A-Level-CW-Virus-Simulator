@@ -2,6 +2,7 @@ import random
 import math
 import constants as con
 import pygame as pg
+from databasetest import load_agent_params
 
 
 #screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
@@ -16,6 +17,7 @@ class Agent:
         #compliant: bool = True,
         x: float,
         y: float,
+        sim_name: str = None, #name of sim being loaded
         infection_timer: int = 0,
         speed: float = 1.0,
         infection_radius: float = 15,
@@ -29,6 +31,20 @@ class Agent:
         immunity_duration: int=20
         ):
 
+        if sim_name:
+            params_dict = load_agent_params(sim_name)
+            if params_dict:
+                self.infection_probability = params_dict["infection_probability"]
+                self.death_rate = params_dict["death_rate"]
+                self.infection_length = params_dict["infection_duration"]
+                self.immunity_duration = params_dict["immunity_period"]
+                print('loaded parameters')
+        else:
+            self.infection_length = infection_length
+            self.immunity_duaration = immunity_duration
+            self.death_rate = death_rate
+            self.infection_probability = infection_probability
+
         self.id = id#unique id of each agent
         self.state = state# e.g. "susceptible", "infected", "immune", "dead"
         #self.compliant = compliant#is agent compliant?
@@ -41,15 +57,19 @@ class Agent:
         angle = random.uniform(0, 2 * math.pi) #angle of movement
         self.vx = math.cos(angle)*self.speed #velocity in x direction
         self.vy = math.sin(angle)*self.speed #velocity in y direction
-        self.infection_probability = infection_probability
+
         self.compliant = compliant
         self.immunity_timer = immunity_timer
-        self.death_rate = death_rate
+
         self.immunity_rate = immunity_rate
         self.historic = historic
-        self.infection_length = infection_length
-        self.immunity_duaration = immunity_duration
+
+       # self.sim_name = sim_name
     # -------------------- METHODS --------------------
+
+
+
+
 
     def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult):
         """Random movement unless dead."""
@@ -134,7 +154,7 @@ class Agent:
             self.immunity_timer +=1
 
             #mutation
-            if self.immunity_timer > self.immunity_duaration:
+            if self.immunity_timer > self.immunity_duration:
                 self.state = 'susceptible'
 
         #-------susceptible--------
@@ -194,7 +214,7 @@ class Agent:
         {self.death_rate }+
         {self.immunity_rate}+ 
         {self.infection_length}+
-        {self.immunity_duaration} ''')
+        {self.immunity_duration} ''')
 
 
 
@@ -234,6 +254,8 @@ class Agent:
                 other_agent.state = "infected" #infect susceptible agent
                 other_agent.update_state()#update agent state
 
+    # def load_params(self):
+    #     agent_params_dict = load_agent_params(sim_name)
 
 #-----------initialise population func--------
 
@@ -243,7 +265,8 @@ def initialise_population(
         x_min,
         y_min,
         x_max,
-        y_max
+        y_max,
+        sim_name: str=None
 ):
     """
     Creates a list of Agent objects,
@@ -262,7 +285,8 @@ def initialise_population(
             id=i,
             x=x,
             y=y,
-            state= 'susceptible'
+            state= 'susceptible',
+            sim_name=sim_name #if provided, parameters will load
         )
 
         populationArr.append(agent)

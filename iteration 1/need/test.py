@@ -8,6 +8,7 @@ import constants as con
 from databasetest import load_viruses
 from databasetest import insert_test_input
 from databasetest import save_simulation
+from databasetest import load_simulation_params
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -26,6 +27,7 @@ current_speed_mult = 1
 historic_virus = 0
 population_size = 0
 initial_infected = 0
+sim_name = None
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -37,7 +39,12 @@ virus_name_box = textbox.TextBox(
     h=50
 )
 
-
+load_virus_box = textbox.TextBox(
+    x=con.WIDTH//2 -200,
+    y=con.HEIGHT -60 ,
+    w=400,
+    h=50
+)
 
 
 launch_button_size = 200
@@ -256,6 +263,9 @@ menuButtonsArr = [
 
     Button('CUSTOM VIRUS',
            con.WIDTH // 2 - 150, start_y + 160,
+           300, 60, screen, con.BLUE),
+    Button('LOAD SIMULATION',
+           con.WIDTH // 2 - 150, start_y + 220,
            300, 60, screen, con.BLUE),
 
     Button('INSTRUCTIONS',
@@ -521,8 +531,12 @@ def draw_menu_page():
     subtitle = con.FONT_SMALL.render('SELECT AN OPTION BELOW:', True, con.BLACK) #define the subtitle
     subtitle_x = con.WIDTH//2 - subtitle.get_width()//2 #calculate x co-ord of subtitle
     screen.blit(subtitle, (subtitle_x, 230))#display subtitle
+
     for btn in menuButtonsArr:
         btn.draw()
+
+    saveButton.draw()
+    load_virus_box.draw(screen)
 
 def draw_custom_virus_page():
     global historic_virus
@@ -624,6 +638,8 @@ while running:
 
         if current_page == 'custom_virus':
             virus_name_box.handle_event(event)
+        if current_page == 'menu_page':
+            load_virus_box.handle_event(event)
 
         if event.type == pg.MOUSEBUTTONDOWN:
 
@@ -633,6 +649,15 @@ while running:
                     current_page = 'menu_page'
             # ---------------- MENU PAGE ----------------
             elif current_page == 'menu_page':
+                if saveButton.check_click(event):
+                    user_text = load_virus_box.text
+
+                    if user_text == "":  # validation
+                        print("Cannot save empty input")
+                    else:
+                        sim_name = user_text
+                        # print("Saved to database:", user_text)
+                        load_virus_box.text = ""  # clear text
                 for btn in menuButtonsArr:
                     if btn.check_click(event):
                         if btn.text == 'CUSTOM VIRUS':
@@ -641,6 +666,11 @@ while running:
                         elif btn.text == 'HISTORIC VIRUS':
                             nextButton.enabled = False
                             current_page ='historical_virus'
+                        elif btn.text == 'LOAD SIMULATION':
+                                sim_params = load_simulation_params(sim_name)
+                                population_size = sim_params['population_size']
+                                initial_infected = sim_params['initial_infected']
+                                current_page = 'simulation_page'
             # ---------------- HISTORICAL VIRUS PAGE ----------------
             elif current_page =='historical_virus':
                 #nextButton.enabled = False
@@ -703,12 +733,25 @@ while running:
 
                         if len(agentArr) ==0:
 
-                            agentArr = agents.initialise_population(population_size,  # create an array of agents,
-                                                                    initial_infected,
-                                                                    x_min=simulation_area.left,
-                                                                    y_min=simulation_area.top,
-                                                                    x_max=simulation_area.right,
-                                                                    y_max=simulation_area.bottom)
+                            if sim_name:
+                                print('simulating loaded virus')
+                                print(population_size)
+                                print(initial_infected)
+                                agentArr = agents.initialise_population(population_size,  # create an array of agents,
+                                                                        initial_infected,
+                                                                        x_min=simulation_area.left,
+                                                                        y_min=simulation_area.top,
+                                                                        x_max=simulation_area.right,
+                                                                        y_max=simulation_area.bottom,
+                                                                        sim_name = sim_name)
+                            else:
+                                agentArr = agents.initialise_population(population_size,  # create an array of agents,
+                                                                        initial_infected,
+                                                                        x_min=simulation_area.left,
+                                                                        y_min=simulation_area.top,
+                                                                        x_max=simulation_area.right,
+                                                                        y_max=simulation_area.bottom,
+                                                                    )
 
 
                         if historic_virus !=0:

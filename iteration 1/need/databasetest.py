@@ -93,25 +93,46 @@ def save_simulation(simulation_name_input,customSlidersArr):
     except Exception as e:
         print("Error saving simulation:", e)
 
-    def load_simulation_params(sim_name):
-        conn = sqlite3.connect("VirusSimulatorDB.db")
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM saved_simulations WHERE sim_name=?", (sim_name,))
-        row = cursor.fetchone() #fetch row
-        conn.close()
+def load_agent_params(sim_name):
+    conn = sqlite3.connect("VirusSimulatorDB.db") #connect to DB
+    cursor = conn.cursor() #def cursor
+    cursor.execute("SELECT * FROM simulation WHERE simulation_name=?", (sim_name,)) #check clicks
+    row = cursor.fetchone() #fetch row
+    conn.close() #close db connection
 
-        if row is None:
-            print("Simulation not found!")
-            return None
+    if row is None: #return if simulation doesn't exist
+        print("Simulation not found!")
+        return None
 
-        #set parameter values
-        loaded_params_dict = {
-            "population_size": row[1],
-            "initial_infected": row[2],
-            "infection_probability": row[3],
-            "death_rate": row[4],
-            "infection_duration": row[5],
-            "infection_period": row[6]
-        }
+    #return values as dict
+    loaded_params_dict = {
 
-        return loaded_params_dict
+        "infection_probability": row[4],
+        "death_rate": row[5],
+        "infection_duration": row[9],
+        "immunity_period": row[10]
+    }
+
+    return loaded_params_dict
+
+
+
+
+def load_simulation_params(sim_name):
+    conn = sqlite3.connect("VirusSimulatorDB.db")  # connect to DB
+    cursor = conn.cursor()  # def cursor
+    cursor.execute("SELECT * FROM simulation WHERE simulation_name=?", (sim_name,))  # check clicks
+    row = cursor.fetchone()  # fetch row
+    conn.close()  # close db connection
+
+    if row is None:#return if simulation doesn't exist
+        print("Simulation not found!")
+        return None
+
+    # #return values as dict
+    loaded_params_dict = {
+        "population_size": row[2],
+        "initial_infected": row[3]
+    }
+
+    return loaded_params_dict
