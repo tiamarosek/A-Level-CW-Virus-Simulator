@@ -33,7 +33,9 @@ population_size = 0
 initial_infected = 0
 sim_name = None
 sim_duration = 0
-current_simulation_id = None #stores id of current simulation
+current_simulation_name = None
+current_simulation_id= None #stores id of current simulation
+results = []
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -700,24 +702,36 @@ def save_current_timestep():
         print(f"Day {current_day}: Saved data for '{current_simulation_name}'")
 
 
+# Add to your global variables or constants
+FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
+
+
 def update_day():
-    global current_day, day_timer
+    global current_day, day_timer, FRAMES_PER_DAY
     if simulation_running:
-        # print("Timer:", day_timer)
-        # print("Day:", current_day)
-        day_timer += 1
-        if day_timer >= 60:
+        # Accumulate time based on speed
+        day_timer += 1 * current_speed_mult
+
+        # Check if we've accumulated enough for a new day
+        if day_timer >= FRAMES_PER_DAY:
             current_day += 1
             day_timer = 0
 
-        # save data for timestep
-        save_current_timestep()
+            # Save data for this timestep
+            save_current_timestep()
+
+            # Print progress
+            if current_day % 10 == 0:
+                print(f"Day {current_day} @ {current_speed_mult}x speed")
 
 
 
 while running:
     for event in pg.event.get():
         if event.type == pg.QUIT:
+            if current_simulation_id:
+                clear_simulation_results(current_simulation_id)
+                print(f"Cleared results for simulation ID: {current_simulation_id}")
             running = False
 
         if current_page == 'custom_virus':
@@ -821,7 +835,7 @@ while running:
                             virus_name_box.text = ""#clear text
                             nextButton.enabled = True
                     if nextButton.check_click(event):
-                        sim_duration = customSlidersArr[5].get_value()
+                        #sim_duration = customSlidersArr[5].get_value()
                        #insert_test_input(user_text)
                         previous_page = current_page
                         save_simulation(user_text,customSlidersArr)
@@ -901,13 +915,16 @@ while running:
 
                         if simulation_running:
                             print('RUNNING SIMULATION')
+
                             if len(agentArr) > 0: #validation only sim if agents created
                                 agentArr[0].display_vals()
-                            if current_day>= sim_duration:
-                                simulation_running = False
-                                print('SIMULATION DONE')
+                                print('SIMULATION start')
+                            #if current_day>= sim_duration:
+                             #   simulation_running = False
+                                #print('SIMULATION DONE')
                     else:
                         current_page = 'pause_page'
+                        print('SIMULATION pause')
 
                 if lockdownButton.check_click(event):
                     print('imposing lockdown')
@@ -917,9 +934,14 @@ while running:
                     print('creating vaccines')
                 if sim_next.check_click(event) and not simulation_running:
                     if current_simulation_name:
+                        current_simulation_id = get_simulation_id_by_name(current_simulation_name)
                         #get results:
+                        global results
                         results = get_simulation_results(current_simulation_id)
                         print(f"Loaded {len(results)} timesteps for dashboard")
+                    else:
+                        print("No results found for this simulation")
+                        results = []  # Empty list to avoid errors
                     current_page = 'dashboard_page'
 
 
