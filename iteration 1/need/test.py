@@ -7,8 +7,10 @@ import constants as con
 #import sqlite3
 from databasetest import load_viruses
 from databasetest import insert_test_input
-from databasetest import save_simulation
-from databasetest import load_simulation_params
+from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
+#from databasetest import load_simulation_params
+#from databasetest import get_simulation_id_by_name, save_timestep_data, get_simulation_results
+
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -19,6 +21,8 @@ clock = pg.time.Clock()
 
 #---------------------------global variables-------------
 running = True
+current_day = 0
+day_timer = 0
 current_page = 'launch_page'
 previous_page = 'launch_page'
 simulation_running = False
@@ -28,6 +32,8 @@ historic_virus = 0
 population_size = 0
 initial_infected = 0
 sim_name = None
+sim_duration = 0
+current_simulation_id = None #stores id of current simulation
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -602,6 +608,34 @@ def draw_dashboard_page():
     for element in dashboard_panel_UI_arr:
         element.draw()
 
+        # Display simulation name
+        if current_simulation_name:
+            title_font = pg.font.SysFont(None, 36)
+            title_text = title_font.render(f"Results for: {current_simulation_name}", True, con.WHITE)
+            screen.blit(title_text, (50, 50))
+
+        # Display summary statistics
+        if results:
+            final_day = results[-1][0]
+            final_infected = results[-1][1]
+            final_deaths = results[-1][3]
+            final_recovered = results[-1][4]
+
+            stats_font = pg.font.SysFont(None, 24)
+            stats_text = [
+                f"Total Days: {final_day}",
+                f"Final Infected: {final_infected}",
+                f"Total Deaths: {final_deaths}",
+                f"Total Recovered: {final_recovered}"
+            ]
+
+            y_pos = 150
+            for text in stats_text:
+                text_surface = stats_font.render(text, True, con.WHITE)
+                screen.blit(text_surface, (50, y_pos))
+                y_pos += 40
+
+
 #---------------------UI elements for dashboard ------------
 pause_page_buttons_arr = [Button('SIMULATION PAUSED',78,19, 1045,128,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('CONTINUE',446,171, 298,129,screen,con.PANEL_COLOUR),
@@ -616,20 +650,70 @@ def draw_pause_page():
     for button in pause_page_buttons_arr:
         button.draw()
 
-current_day = 0
-day_timer = 0
+
+
+
+
+#current_speed_mult = SimulationPageSlidersArr[0].get_value()
+
+def count_agent_states(agentArr):
+    """count how many agents in each state"""
+    counts = {
+
+        'infected': 0,
+        'susceptible': 0,
+        'immune': 0,
+        'dead': 0,
+        'hospitalised': 0,
+    }
+    for agent in agentArr:
+        if agent.state in counts: #validation, ensures agent state is valid
+            counts[agent.state] += 1
+        #return cureent value of states
+    return {
+        'infected': counts['infected'],
+        'hospitalised': counts['hospitalised'],
+        'deaths': counts['dead'],
+        'recovered': counts['immune']
+    }
+
+def save_current_timestep():
+    """save current timestep to DB"""
+
+    global current_simulation_name, current_simulation_id, current_day, agentArr
+              #validation:
+    if current_simulation_name and agentArr: #ensure simulation saved and agents exist
+        counts = count_agent_states(agentArr)
+
+    current_simulation_id = get_simulation_id_by_name(current_simulation_name)
+    save_timestep_data(
+        simulation_id=current_simulation_id,
+        timestep=current_day,
+        infected=counts['infected'],
+        hospitalised=counts['hospitalised'],
+        deaths=counts['deaths'],
+        recovered=counts['recovered']
+    )
+
+    #print every ten days debug
+    if current_day % 10 == 0:
+        print(f"Day {current_day}: Saved data for '{current_simulation_name}'")
+
 
 def update_day():
     global current_day, day_timer
     if simulation_running:
-        #print("Timer:", day_timer)
-        #print("Day:", current_day)
+        # print("Timer:", day_timer)
+        # print("Day:", current_day)
         day_timer += 1
         if day_timer >= 60:
             current_day += 1
             day_timer = 0
 
-#current_speed_mult = SimulationPageSlidersArr[0].get_value()
+        # save data for timestep
+        save_current_timestep()
+
+
 
 while running:
     for event in pg.event.get():
@@ -672,6 +756,7 @@ while running:
                             # Get the simulation name from the text box
                             loaded_sim_name = load_virus_box.text.strip()
                             if loaded_sim_name:  # Only proceed if name isn't empty
+                                current_simulation_name = loaded_sim_name #store as current
                                 print(f"Attempting to load simulation: {loaded_sim_name}")
 
                                 # Load the simulation parameters
@@ -720,6 +805,7 @@ while running:
             # ---------------- CUSTOM VIRUS PAGE ----------------
             elif current_page == 'custom_virus':
 
+
                     #virus_name_box.handle_event(event)
 
                     if backButton.check_click(event):
@@ -735,9 +821,11 @@ while running:
                             virus_name_box.text = ""#clear text
                             nextButton.enabled = True
                     if nextButton.check_click(event):
+                        sim_duration = customSlidersArr[5].get_value()
                        #insert_test_input(user_text)
                         previous_page = current_page
                         save_simulation(user_text,customSlidersArr)
+                        current_simulation_name = user_text #store name of sim
                         population_size = customSlidersArr[0].get_value()
                         initial_infected = customSlidersArr[1].get_value()
                         current_page = 'simulation_page'
@@ -815,6 +903,9 @@ while running:
                             print('RUNNING SIMULATION')
                             if len(agentArr) > 0: #validation only sim if agents created
                                 agentArr[0].display_vals()
+                            if current_day>= sim_duration:
+                                simulation_running = False
+                                print('SIMULATION DONE')
                     else:
                         current_page = 'pause_page'
 
@@ -825,6 +916,10 @@ while running:
                 if vaccineButton.check_click(event):
                     print('creating vaccines')
                 if sim_next.check_click(event) and not simulation_running:
+                    if current_simulation_name:
+                        #get results:
+                        results = get_simulation_results(current_simulation_id)
+                        print(f"Loaded {len(results)} timesteps for dashboard")
                     current_page = 'dashboard_page'
 
 
@@ -837,10 +932,13 @@ while running:
                 for button in pause_page_buttons_arr:
                     if button.check_click(event):
                         if button.text == 'QUIT':
+                            clear_simulation_results(current_simulation_id)
                             running = False
                         if button.text == 'CONTINUE':
+                            simulation_running = False
                             current_page = previous_page
                         if button.text == 'RESTART':
+                            clear_simulation_results(current_simulation_id)
                             current_page = 'launch_page'
 
 

@@ -211,12 +211,12 @@ def get_simulation_results(simulation_id):
         FROM result 
         WHERE simulation_id = ?
         ORDER BY timestep
-    """, (simulation_id,))
+    """, (simulation_id,)) #retrieve current values data
 
     results = cursor.fetchall()
     conn.close()
 
-    return results
+    return results #return values for each time step
 
 
 def clear_simulation_results(simulation_id):
