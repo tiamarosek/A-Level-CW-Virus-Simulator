@@ -88,7 +88,12 @@ def save_simulation(simulation_name_input,customSlidersArr):
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes
-        print("Simulation saved successfully.") #feedbacl
+        print("Simulation saved successfully.") #feedback
+
+        # Get the auto-incremented simulation_id
+        simulation_id = cursor.lastrowid
+        print(f"Simulation saved successfully with ID: {simulation_id}")
+        return simulation_id  # Return the ID
 
     except Exception as e:
         print("Error saving simulation:", e)
@@ -136,3 +141,90 @@ def load_simulation_params(sim_name):
     }
 
     return loaded_params_dict
+
+
+
+
+
+def save_timestep_data(simulation_id, timestep, infected, hospitalised, deaths, recovered):
+    """
+    Save data for a single timestep to the result table.
+    """
+    conn = sqlite3.connect("VirusSimulatorDB.db") #connect to db
+    cursor = conn.cursor() #def cursor
+
+    try:
+        #write to db
+        cursor.execute("""
+            INSERT INTO result 
+            (simulation_id, timestep, infected, hospitalised, deaths, recovered)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (simulation_id, timestep, infected, hospitalised, deaths, recovered))
+
+        conn.commit()
+        # for debugging
+        print(f"Timestep {timestep} saved for simulation {simulation_id}")
+
+        #validation
+    except sqlite3.IntegrityError:
+        # Handle duplicate timestep - update instead
+        print(f"Timestep {timestep} already exists, updating...")
+        cursor.execute("""
+            UPDATE result 
+            SET infected=?, hospitalised=?, deaths=?, recovered=?
+            WHERE simulation_id=? AND timestep=?
+        """, (infected, hospitalised, deaths, recovered, simulation_id, timestep))
+        conn.commit()
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        conn.rollback()
+    finally:
+        conn.close() #close db connection
+
+#----------get functions---------------------
+
+def get_simulation_id_by_name(simulation_name):
+    """Get the most recent simulation_id for a given name"""
+    conn = sqlite3.connect("VirusSimulatorDB.db") #connect to db
+    cursor = conn.cursor() #def cursor
+
+    cursor.execute("""
+        SELECT simulation_id FROM simulation 
+        WHERE simulation_name = ?
+        ORDER BY simulation_id DESC LIMIT 1
+    """, (simulation_name,)) #return sim id by using desc order
+
+    row = cursor.fetchone()
+    conn.close() #close db con
+
+    return row[0] if row else None #return first row if empty or none
+
+
+def get_simulation_results(simulation_id):
+    """Retrieve all time series data for a given simulation"""
+    conn = sqlite3.connect("VirusSimulatorDB.db") #connect to db
+    cursor = conn.cursor() #def cursor
+
+    cursor.execute("""
+        SELECT timestep, infected, hospitalised, deaths, recovered 
+        FROM result 
+        WHERE simulation_id = ?
+        ORDER BY timestep
+    """, (simulation_id,))
+
+    results = cursor.fetchall()
+    conn.close()
+
+    return results
+
+
+def clear_simulation_results(simulation_id):
+    """Clear all results for a simulation (useful when restarting)"""
+    conn = sqlite3.connect("VirusSimulatorDB.db")
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM result WHERE simulation_id = ?", (simulation_id,))
+    conn.commit()
+    conn.close()
+    print(f"Cleared results for simulation ID: {simulation_id}")

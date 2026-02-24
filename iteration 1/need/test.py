@@ -657,20 +657,40 @@ while running:
                     else:
                         sim_name = user_text
                         # print("Saved to database:", user_text)
-                        load_virus_box.text = ""  # clear text
+                        #load_virus_box.text = ""  # clear text
                 for btn in menuButtonsArr:
                     if btn.check_click(event):
                         if btn.text == 'CUSTOM VIRUS':
+                            sim_name = None  # Clear sim_name when starting custom virus
                             nextButton.enabled = False
                             current_page = 'custom_virus'
                         elif btn.text == 'HISTORIC VIRUS':
+                            sim_name = None  # Clear sim_name when starting historic virus
                             nextButton.enabled = False
                             current_page ='historical_virus'
                         elif btn.text == 'LOAD SIMULATION':
-                                sim_params = load_simulation_params(sim_name)
-                                population_size = sim_params['population_size']
-                                initial_infected = sim_params['initial_infected']
-                                current_page = 'simulation_page'
+                            # Get the simulation name from the text box
+                            loaded_sim_name = load_virus_box.text.strip()
+                            if loaded_sim_name:  # Only proceed if name isn't empty
+                                print(f"Attempting to load simulation: {loaded_sim_name}")
+
+                                # Load the simulation parameters
+                                sim_params = load_simulation_params(loaded_sim_name)
+
+                                if sim_params:  # If simulation found
+                                    sim_name = loaded_sim_name  # Store the name for later use
+                                    population_size = sim_params['population_size']
+                                    initial_infected = sim_params['initial_infected']
+                                    historic_virus = 0 #reset flag
+
+
+                                    print(f"Loaded: population={population_size}, initial_infected={initial_infected}")
+                                    current_page = 'simulation_page'
+                                else:
+                                    print(f"Simulation '{loaded_sim_name}' not found in database!")
+                                    #show an error message to the user
+                            else:
+                                print("Please enter a simulation name first")
             # ---------------- HISTORICAL VIRUS PAGE ----------------
             elif current_page =='historical_virus':
                 #nextButton.enabled = False
@@ -731,64 +751,82 @@ while running:
                 if run_simulation_button.check_click(event):
                     if not simulation_running:
 
-                        if len(agentArr) ==0:
+                        if len(agentArr) == 0:
+                            if sim_name:  # LOADING A SAVED SIMULATION
+                                print(f'LOADING SAVED SIMULATION: {sim_name}')
+                                print(f'Population: {population_size}, Initial infected: {initial_infected}')
 
-                            if sim_name:
-                                print('simulating loaded virus')
-                                print(population_size)
-                                print(initial_infected)
-                                agentArr = agents.initialise_population(population_size,  # create an array of agents,
-                                                                        initial_infected,
-                                                                        x_min=simulation_area.left,
-                                                                        y_min=simulation_area.top,
-                                                                        x_max=simulation_area.right,
-                                                                        y_max=simulation_area.bottom,
-                                                                        sim_name = sim_name)
-                            else:
-                                agentArr = agents.initialise_population(population_size,  # create an array of agents,
-                                                                        initial_infected,
-                                                                        x_min=simulation_area.left,
-                                                                        y_min=simulation_area.top,
-                                                                        x_max=simulation_area.right,
-                                                                        y_max=simulation_area.bottom,
-                                                                    )
+                                agentArr = agents.initialise_population(
+                                    population_size,
+                                    initial_infected,
+                                    x_min=simulation_area.left,
+                                    y_min=simulation_area.top,
+                                    x_max=simulation_area.right,
+                                    y_max=simulation_area.bottom,
+                                    sim_name=sim_name  # This will load agent parameters from DB
+                                )
 
+                            elif historic_virus != 0:  # HISTORIC VIRUS SIMULATION
+                                print('LOADING HISTORIC VIRUS SIMULATION')
+                                agentArr = agents.initialise_population(
+                                    population_size,
+                                    initial_infected,
+                                    x_min=simulation_area.left,
+                                    y_min=simulation_area.top,
+                                    x_max=simulation_area.right,
+                                    y_max=simulation_area.bottom
+                                )
 
-                        if historic_virus !=0:
-                            print('chosing virus')
-                            if historic_virus ==1:
-                                virus_name = 'COVID-19'
-                            elif historic_virus ==2:
-                                virus_name = 'EBOLA'
-                            elif historic_virus ==3:
-                                virus_name = 'HIV'
-                            for agent in agentArr:
-                                agent.set_historic_param(virus_name, virus_dict)
+                                # Apply historic virus parameters
+                                if historic_virus == 1:
+                                    virus_name = 'COVID-19'
+                                elif historic_virus == 2:
+                                    virus_name = 'EBOLA'
+                                elif historic_virus == 3:
+                                    virus_name = 'HIV'
 
-                        else:
-                            print('working')
-                            for agent in agentArr:
-                                agent.set_custom_param(customSlidersArr)
+                                print(f'Applying {virus_name} parameters')
+                                for agent in agentArr:
+                                    agent.set_historic_param(virus_name, virus_dict)
 
-                    simulation_running = not simulation_running
+                            else:  # CUSTOM VIRUS SIMULATION
+                                print('LOADING CUSTOM VIRUS SIMULATION')
+                                agentArr = agents.initialise_population(
+                                    population_size,
+                                    initial_infected,
+                                    x_min=simulation_area.left,
+                                    y_min=simulation_area.top,
+                                    x_max=simulation_area.right,
+                                    y_max=simulation_area.bottom
+                                )
 
-                    lockdownButton.enabled = simulation_running
-                    maskButton.enabled = simulation_running
-                    vaccineButton.enabled = simulation_running
+                                print('Applying custom parameters')
+                                for agent in agentArr:
+                                    agent.set_custom_param(customSlidersArr)
 
-                    if simulation_running:
-                        print('running simulation')
-                        agentArr[0].display_vals()
+                            # Toggle simulation state
+                        simulation_running = not simulation_running
+
+                        lockdownButton.enabled = simulation_running
+                        maskButton.enabled = simulation_running
+                        vaccineButton.enabled = simulation_running
+
+                        if simulation_running:
+                            print('RUNNING SIMULATION')
+                            if len(agentArr) > 0: #validation only sim if agents created
+                                agentArr[0].display_vals()
                     else:
                         current_page = 'pause_page'
+
                 if lockdownButton.check_click(event):
                     print('imposing lockdown')
                 if maskButton.check_click(event):
                     print('applying mask mandate')
                 if vaccineButton.check_click(event):
                     print('creating vaccines')
-                if sim_next.check_click(event):
+                if sim_next.check_click(event) and not simulation_running:
                     current_page = 'dashboard_page'
+
 
     # ---------------- DASHBOARD PAGE ----------------
             elif current_page == 'dashboard_page':
