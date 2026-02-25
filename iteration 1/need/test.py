@@ -762,6 +762,7 @@ while running:
                     current_page = 'menu_page'
             # ---------------- MENU PAGE ----------------
             elif current_page == 'menu_page':
+                historic_virus = 0
                 if saveButton.check_click(event):
                     user_text = load_virus_box.text
 
@@ -866,9 +867,16 @@ while running:
                 maskButton.enabled = simulation_running
                 vaccineButton.enabled = simulation_running
                 if run_simulation_button.check_click(event):
+
                     if not simulation_running:
 
                         if len(agentArr) == 0:
+                            #global current_day, day_timer
+
+                            current_day = 0
+                            day_timer = 0
+
+                            # then initialise agents
                             if sim_name:  # LOADING A SAVED SIMULATION
                                 print(f'LOADING SAVED SIMULATION: {sim_name}')
                                 print(f'Population: {population_size}, Initial infected: {initial_infected}')
@@ -988,6 +996,15 @@ while running:
                             current_page = previous_page
                         if button.text == 'RESTART':
                             clear_simulation_results(current_simulation_id)
+                            # FULL RESET
+                            historic_virus = 0
+                            agentArr = []
+                            current_simulation_name = None
+                            sim_name = None
+                            current_day = 0
+                            day_timer = 0
+                            simulation_running = False
+
                             current_page = 'launch_page'
 
 
