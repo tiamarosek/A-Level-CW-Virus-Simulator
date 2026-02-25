@@ -11,6 +11,7 @@ BLACK = (0, 0, 0)
 GREEN = (0, 255, 0)
 DARK_GREEN = (0, 200, 100)
 LIGHT_BLUE = (127, 127, 255)
+PURPLE =  (255, 0, 255)
 BG = (190, 190, 190) #background colour
 BLUE = (2,59,116)
 RED = (255, 0, 0)
@@ -27,6 +28,7 @@ FONT_EXTRA_SMALL = pg.font.SysFont("arial", 15)
 FONT_SIZE_LARGE =  700
 FONT_SIZE_MEDIUM = 28
 FONT_SIZE_SMALL = 22
+STATS_FONT = pg.font.SysFont(None, 24)
 #title co-ords
 title_x =150
 title_y =50

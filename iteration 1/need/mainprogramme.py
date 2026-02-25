@@ -294,16 +294,21 @@ Slider((sliders_x, sliders_y+110), (500, 20), 3, 1, 170,'Initial Number of Infec
 Slider((sliders_x, sliders_y+185), (500, 20), 0.05, 0, 1,'Infection Rate'),
 Slider((sliders_x, sliders_y+260), (500, 20), 0.01, 0, 1,'Death Rate'),
 Slider((sliders_x, sliders_y+335), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
-Slider((sliders_x, sliders_y+410), (500, 20), 365, 10, 100000,'Duration in Days',True),
 Slider((sliders_x, sliders_y+485), (500, 20), 30, 10, 95,'Hospital Capacity (%)'),
 Slider((sliders_x, sliders_y+560), (500, 20), 10, 1, 100000,'Immunity Period (Days)',True),
-Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True)
+Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True),
+Slider((sliders_x, sliders_y+710), (500, 20), 5, 2, 30,'Hospital Stay (Days)',True),
+Slider((sliders_x, sliders_y+785), (500, 20), 40, 3, 80,'Hospital Recovery Rate (efficacy %)')
         ]
 #array of sliders for historic page
 historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 200 ,'Population Size', True),
-Slider((sliders_x-650, sliders_y+105), (500, 20), 10, 0, 150,'Initial Infected',True),
+Slider((sliders_x-650, sliders_y+105), (500, 20), 3, 1, 170,'Initial Number of Infected Agents',True),
+Slider((sliders_x-650, sliders_y+180), (500, 20), 30, 10, 95,'Hospital Capacity (%)'),
+Slider((sliders_x-650, sliders_y+255), (500, 20), 5, 2, 30,'Hospital Stay',True),
+Slider((sliders_x-650, sliders_y+330), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
+Slider((sliders_x, sliders_y+405), (500, 20), 40, 3, 80,'Hospital Recovery Rate (efficacy %)'),
 ]
-#array of buttobs for historic page
+#array of buttons for historic page
 historicButtonsArr = [
 Button('COVID-19',(3 * con.WIDTH) // 4,con.HEIGHT // 7 +100,150,100,screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
 Button('EBOLA',((3 * con.WIDTH) // 4),(con.HEIGHT // 7 +200),150,100, screen,con.LIGHT_BLUE,font_size=con.FONT_LARGE,use_image =False),
@@ -625,7 +630,7 @@ def draw_dashboard_page():
             final_recovered = results[-1][4]
             total_days = current_day
 
-            stats_font = pg.font.SysFont(None, 24)
+
             stats_text = [
                 f"Total Days: {total_days}",
                 f"Final Infected: {final_infected}",
@@ -636,7 +641,7 @@ def draw_dashboard_page():
 
             y_pos = 150
             for text in stats_text:
-                text_surface = stats_font.render(text, True, con.WHITE)
+                text_surface = con.STATS_FONT.render(text, True, con.WHITE)
                 screen.blit(text_surface, (50, y_pos))
                 y_pos += 40
 

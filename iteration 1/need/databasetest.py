@@ -55,10 +55,11 @@ def save_simulation(simulation_name_input,customSlidersArr):
         float(customSlidersArr[2].get_value()),  # infection_rate
         float(customSlidersArr[3].get_value()),  # death_rate
         int(customSlidersArr[4].get_value()),  # budget
-        int(customSlidersArr[5].get_value()),  # duration_days
-        int(customSlidersArr[6].get_value()),  # hospital_capacity
-        int(customSlidersArr[7].get_value()),  # immunity_period
-        int(customSlidersArr[8].get_value()),  # infection_period
+        int(customSlidersArr[5].get_value()),  # hospital_capacity
+        int(customSlidersArr[6].get_value()),  # immunity_period
+        int(customSlidersArr[7].get_value()),  # infection_period
+        int(customSlidersArr[8].get_value()),  #hospital stay
+        int(customSlidersArr[9].get_value()),  #hospital efficacy
     ]
 
     population_size = slider_values[0]
@@ -79,12 +80,13 @@ def save_simulation(simulation_name_input,customSlidersArr):
                 infection_rate,
                 death_rate,
                 budget,
-                duration_days,
                 hospital_capacity,
                 immunity_period,
-                infection_period
+                infection_period,
+                hospital_stay_days,
+                hospital_efficacy
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes
@@ -115,7 +117,11 @@ def load_agent_params(sim_name):
         "infection_probability": row[4],
         "death_rate": row[5],
         "infection_duration": row[9],
-        "immunity_period": row[10]
+        "immunity_period": row[8],
+        "hospital_duration": row[10],
+        "hospital_capacity": row[7],
+        "hospital_efficacy": row[11],
+
     }
 
     return loaded_params_dict
@@ -137,7 +143,9 @@ def load_simulation_params(sim_name):
     # #return values as dict
     loaded_params_dict = {
         "population_size": row[2],
-        "initial_infected": row[3]
+        "initial_infected": row[3],
+        "hospital_capacity": row[8],
+
     }
 
     return loaded_params_dict
