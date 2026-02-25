@@ -35,7 +35,7 @@ sim_name = None
 sim_duration = 0
 current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
-results = []
+results = [ ]
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -602,6 +602,7 @@ Button('''DOWNLOAD GRAPHS
 
 
 def draw_dashboard_page():
+    global results
     pg.display.set_caption("Virus Simulator - Dashboard")
     mouse_pos = pg.mouse.get_pos()
     mouse = pg.mouse.get_pressed()
@@ -622,13 +623,15 @@ def draw_dashboard_page():
             final_infected = results[-1][1]
             final_deaths = results[-1][3]
             final_recovered = results[-1][4]
+            total_days = current_day
 
             stats_font = pg.font.SysFont(None, 24)
             stats_text = [
-                f"Total Days: {final_day}",
+                f"Total Days: {total_days}",
                 f"Final Infected: {final_infected}",
                 f"Total Deaths: {final_deaths}",
                 f"Total Recovered: {final_recovered}"
+
             ]
 
             y_pos = 150
@@ -681,12 +684,25 @@ def count_agent_states(agentArr):
 
 def save_current_timestep():
     """save current timestep to DB"""
-
-    global current_simulation_name, current_simulation_id, current_day, agentArr
+    global current_simulation_name, virus_name, current_simulation_id, current_day, agentArr, historic_virus
               #validation:
-    if current_simulation_name and agentArr: #ensure simulation saved and agents exist
-        counts = count_agent_states(agentArr)
+    if not agentArr: #ensure agents exists
+        return
 
+    # If historic virus, auto-generate name
+    if historic_virus != 0 and not current_simulation_name:
+        if historic_virus == 1:
+            virus_name = "COVID-19"
+        elif historic_virus == 2:
+            virus_name = "EBOLA"
+        elif historic_virus == 3:
+            virus_name = "HIV"
+        current_simulation_name = virus_name
+
+    if not current_simulation_name: #if no simulation exists return
+        return
+
+    counts = count_agent_states(agentArr)
     current_simulation_id = get_simulation_id_by_name(current_simulation_name)
     save_timestep_data(
         simulation_id=current_simulation_id,
@@ -696,7 +712,6 @@ def save_current_timestep():
         deaths=counts['deaths'],
         recovered=counts['recovered']
     )
-
     #print every ten days debug
     if current_day % 10 == 0:
         print(f"Day {current_day}: Saved data for '{current_simulation_name}'")
@@ -936,9 +951,21 @@ while running:
                     if current_simulation_name:
                         current_simulation_id = get_simulation_id_by_name(current_simulation_name)
                         #get results:
-                        global results
-                        results = get_simulation_results(current_simulation_id)
-                        print(f"Loaded {len(results)} timesteps for dashboard")
+                        #global results
+                        fetched_results = get_simulation_results(current_simulation_id)
+
+                        if fetched_results:
+                            results = fetched_results
+                            sim_duration = len(results)
+                            print(f"Loaded {sim_duration} timesteps for dashboard")
+                            print(f"Simulation ran for {sim_duration} days")
+                            if sim_duration > 0:
+                                print(f"First day: {results[0]}")
+                                print(f"Last day: {results[-1]}")
+                                #print(f"Loaded {len(results)} timesteps for dashboard")
+
+
+
                     else:
                         print("No results found for this simulation")
                         results = []  # Empty list to avoid errors
