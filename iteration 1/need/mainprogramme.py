@@ -37,9 +37,10 @@ current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
 results = [ ]
 hospital_capacity =0
-
+FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
+current_hospitalised = 0
 
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -501,7 +502,7 @@ def draw_simulation_screen():
     # pg.display.update()
 
 def update_simulation():
-    global current_speed_mult, hospital_capacity
+    global current_speed_mult, hospital_capacity, current_hospitalised
 
     current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
@@ -512,6 +513,8 @@ def update_simulation():
             # agent.update_state()
 
         #agent.draw(screen)
+    for agent in agentArr:
+        agent.update_state(current_day,current_hospitalised)
 
     # only run infection logic when simulation playing
     if simulation_running:
@@ -520,23 +523,46 @@ def update_simulation():
                 agent.infect(other_agent)  # attempt infect
                 other_agent.infect(agent)
 
+        #handle hospital admissions using needs_hospital()
+        if simulation_running:
+            # Calculate hospital capacity
+            hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
+
+            # Get current hospitalised count
+            state_counts = count_agent_states(agentArr)
+            current_hospitalised = state_counts['hospitalised']
+
+            print(f"Day {current_day}: Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
+
+            # Find agents that need hospitalisation
+            for agent in agentArr:
+                if agent.needs_hospital(current_day):
+                    if current_hospitalised < hospital_capacity_limit:
+                        # Admit to hospital
+                        agent.state = "hospitalised"
+                        agent.hospital_timer = 0
+                        agent.speed = 0
+                        current_hospitalised += 1
+                        print(f"Agent {agent.id} admitted to hospital. Now {current_hospitalised} in hospital")
+                    else:
+                        # No beds available - agent remains infected
+                        print(f"Agent {agent.id} needs hospital but NO BEDS AVAILABLE")
 
 
-    hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
-    current_hospitalised = sum(
-        1 for a in agentArr if a.state == "hospitalised")
+    # hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
+    # current_hospitalised = sum(
+    #     1 for a in agentArr if a.state == "hospitalised")
+    #
+    # for agent in agentArr:
+    #     print(agent.id, agent.state, getattr(agent, 'days_infected', None))
+    #     if agent.needs_hospital():
+    #         if current_hospitalised < hospital_capacity_limit:
+    #             print(f"Hospitalising agent {agent.id} on day {current_day}")
+    #             agent.state = "hospitalised"
+    #             agent.hospital_timer = 0
+    #             current_hospitalised += 1
 
-    for agent in agentArr:
-        print(agent.id, agent.state, getattr(agent, 'days_infected', None))
-        if agent.needs_hospital():
-            if current_hospitalised < hospital_capacity_limit:
-                print(f"Hospitalising agent {agent.id} on day {current_day}")
-                agent.state = "hospitalised"
-                agent.hospital_timer = 0
-                current_hospitalised += 1
 
-    for agent in agentArr:
-        agent.update_state()
 
 
 
@@ -720,6 +746,7 @@ def count_agent_states(agentArr):
         'recovered': counts['immune']
     }
 
+
 def save_current_timestep():
     """save current timestep to DB"""
     global current_simulation_name, virus_name, current_simulation_id, current_day, agentArr, historic_virus
@@ -753,10 +780,6 @@ def save_current_timestep():
     #print every ten days debug
     if current_day % 10 == 0:
         print(f"Day {current_day}: Saved data for '{current_simulation_name}'")
-
-
-# Add to your global variables or constants
-FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 
 
 def update_day():
@@ -913,6 +936,14 @@ while running:
 
                             current_day = 0
                             day_timer = 0
+
+                            # Set hospital capacity BEFORE creating agents
+                            if historic_virus != 0:  # HISTORIC VIRUS
+                                hospital_capacity = historicSlidersArr[2].get_value()  # Hospital Capacity (%) slider
+                                print(f"Setting hospital capacity to {hospital_capacity}%")
+                            else:  # CUSTOM VIRUS
+                                hospital_capacity = customSlidersArr[5].get_value()  # Hospital Capacity (%) slider
+                                print(f"Setting hospital capacity to {hospital_capacity}%")
 
                             # then initialise agents
                             if sim_name:  # LOADING A SAVED SIMULATION
