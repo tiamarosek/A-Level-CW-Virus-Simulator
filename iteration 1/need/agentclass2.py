@@ -36,6 +36,8 @@ class Agent:
 
         ):
 
+        self.hospital_checked = False
+
         if sim_name:
             params_dict = load_agent_params(sim_name)
             if params_dict:
@@ -44,9 +46,10 @@ class Agent:
                 self.infection_length = params_dict["infection_duration"]
                 self.immunity_duration = params_dict["immunity_period"]
                 print('loaded parameters')
-                self.hospitalisation_rate = params_dict["hospital_capacity"] /100
+                #self.hospitalisation_rate = params_dict["hospital_capacity"] /100
                 self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
                 self.hospitalisation_duration = params_dict["hospital_duration"]
+                self.hospitalisation_rate = params_dict["hospitalisation_rate"]
         else:
             self.infection_length = infection_length
             self.immunity_duration = immunity_duration
@@ -75,8 +78,10 @@ class Agent:
         self.hospital_timer = hospital_timer
 
         self.historic = historic
-        self.hospitalisation_rate = hospitalisation_rate
-        self.hospitalisation_duration = hospitalisation_duration
+        #self.hospitalisation_rate = hospitalisation_rate
+        #self.hospitalisation_duration = hospitalisation_duration
+
+        print("Loaded hospitalisation rate:", self.hospitalisation_rate)
 
        # self.sim_name = sim_name
     # -------------------- METHODS --------------------
@@ -143,14 +148,35 @@ class Agent:
             self.vy *= -1
 
 
+    #agents can only request the hospital
+    def needs_hospital(self):
+        """
+        Returns True at start of infection if the agent requires hospital.
+        """
+
+        print("Checking hospital for", self.id, "state:", self.state)
+        if self.state == "infected" and not hasattr(self, 'hospital_checked'):
+            self.hospital_checked = True
+            need = random.random() < self.hospitalisation_rate
+            if need:
+                print(f"Agent {self.id} needs hospitalisation on day {current_day}")
+            return need
+        return False
 
 
-    def update_state(self):
+
+    def update_state(self, current_day):
         """update infection timer, handle recovery"""
         #------infected------------
         if self.state == "infected":
+            # print("Agent infected, checking hospitalisation")
+            # print("Before:", self.state)
+            # #self.state = "hospitalised"
+            # print("After:", self.state)
             self.infection_timer += 1
             self.speed = 0.5 #change all stay slow
+
+
 
             # Check if agent should be hospitalised':
             if self.infection_timer == 1:
@@ -169,6 +195,7 @@ class Agent:
                     print(f"Agent {self.id} died after {self.infection_timer} days")
                 else:
                     self.state = 'immune'
+                    self.immunity_timer =0
                     self.speed = 1
                     print(f"Agent {self.id} became immune after {self.infection_timer} days")
                 return
@@ -191,14 +218,17 @@ class Agent:
             if self.hospital_timer > self.hospitalisation_duration:
                 if random.random() < self.hospital_recovery_rate:
                     self.state = "immune"
+                    self.immunity_timer = 0
+                    self.speed = 1
                     print(f"Agent {self.id} recovered in hospital")  # Debug
                     return
                 else:
                     self.state = "dead"
+                    self.speed = 0
                     print(f"Agent {self.id} dead in hospital")  # Debug
                     return
-                self.speed = 0
-                return
+
+                #return
 
             # # Maximum hospital stay
             # if self.hospital_timer > self.hospitalisation_duration:
@@ -220,6 +250,7 @@ class Agent:
             if self.immunity_timer > self.immunity_duration:
                 self.state = 'susceptible'
                 self.speed =1
+                return
 
         #-------susceptible--------
         elif self.state == "susceptible":
@@ -321,7 +352,7 @@ class Agent:
         if self.check_proximity(other_agent) <= self.infection_radius: #if distance within infection radius
             if random.random() < self.infection_probability: #generate randum number
                 other_agent.state = "infected" #infect susceptible agent
-                other_agent.update_state()#update agent state
+                # other_agent.update_state()#update agent state
                 print(f"Agent {other_agent.id} infected by {self.id}")  # Debug
 
     # def load_params(self):

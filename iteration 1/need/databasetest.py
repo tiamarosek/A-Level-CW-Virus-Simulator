@@ -85,8 +85,9 @@ def save_simulation(simulation_name_input,customSlidersArr):
                 infection_period,
                 hospital_stay_days,
                 hospital_efficacy
+                hospitalisation_rate
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes
@@ -121,6 +122,7 @@ def load_agent_params(sim_name):
         "hospital_duration": row[10],
         "hospital_capacity": row[7],
         "hospital_efficacy": row[11],
+        "hospitalisation_rate": row[12],
 
     }
 

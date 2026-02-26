@@ -36,6 +36,7 @@ sim_duration = 0
 current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
 results = [ ]
+hospital_capacity =0
 
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
@@ -447,7 +448,7 @@ sim_next= nextButton
 def draw_simulation_screen():
 
     """Draw page where simulation takes place."""
-    global current_speed_mult
+    #global current_speed_mult, hospital_capacity
     # Fill page with background colour
     screen.fill(con.BG)
 
@@ -492,19 +493,51 @@ def draw_simulation_screen():
         slider.render(screen)  # display slider
         slider.display_value(screen)#display slider value
 
-    current_speed_mult = SimulationPageSlidersArr[0].get_value()
+    # for agent in agentArr:
+    #
     for agent in agentArr:
-        if simulation_running:#move and update agents only when not paused
-            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom,current_speed_mult)
-            agent.update_state()
-        agent.draw(screen)#always draw agents
+        agent.draw(screen)
+    #
+    # pg.display.update()
 
-    #only run infection logic when simulation playing
-    if not simulation_running:
-        for i,agent in enumerate(agentArr): #iterte through all agents using index
-            for other_agent in agentArr[i+1:]:#slice agent list, to avoid self infection
-                agent.infect(other_agent)#attempt infect
+def update_simulation():
+    global current_speed_mult, hospital_capacity
+
+    current_speed_mult = SimulationPageSlidersArr[0].get_value()
+
+    for agent in agentArr:
+        if simulation_running:  # move and update agents only when not paused
+            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom,
+                       current_speed_mult)
+            # agent.update_state()
+
+        #agent.draw(screen)
+
+    # only run infection logic when simulation playing
+    if simulation_running:
+        for i, agent in enumerate(agentArr):  # iterte through all agents using index
+            for other_agent in agentArr[i + 1:]:  # slice agent list, to avoid self infection
+                agent.infect(other_agent)  # attempt infect
                 other_agent.infect(agent)
+
+
+
+    hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
+    current_hospitalised = sum(
+        1 for a in agentArr if a.state == "hospitalised")
+
+    for agent in agentArr:
+        print(agent.id, agent.state, getattr(agent, 'days_infected', None))
+        if agent.needs_hospital():
+            if current_hospitalised < hospital_capacity_limit:
+                print(f"Hospitalising agent {agent.id} on day {current_day}")
+                agent.state = "hospitalised"
+                agent.hospital_timer = 0
+                current_hospitalised += 1
+
+    for agent in agentArr:
+        agent.update_state()
+
 
 
 
@@ -679,7 +712,7 @@ def count_agent_states(agentArr):
     for agent in agentArr:
         if agent.state in counts: #validation, ensures agent state is valid
             counts[agent.state] += 1
-        #return cureent value of states
+        #return current value of states
     return {
         'infected': counts['infected'],
         'hospitalised': counts['hospitalised'],
@@ -1013,6 +1046,7 @@ while running:
                             current_page = 'launch_page'
 
 
+
     # Draw current page
     if current_page == 'launch_page':
         draw_launch_page()
@@ -1023,6 +1057,7 @@ while running:
     elif current_page == 'historical_virus':
         draw_historical_page()
     elif current_page == 'simulation_page':
+        update_simulation()
         draw_simulation_screen()
         update_day()
         #print(current_day)
