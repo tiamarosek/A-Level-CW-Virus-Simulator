@@ -501,66 +501,66 @@ def draw_simulation_screen():
     #
     # pg.display.update()
 
+
 def update_simulation():
     global current_speed_mult, hospital_capacity, current_hospitalised
 
     current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
+    if not simulation_running:
+        return
+
+    # STEP 1: Move agents
     for agent in agentArr:
-        if simulation_running:  # move and update agents only when not paused
-            agent.move(simulation_area.left, simulation_area.top, simulation_area.right, simulation_area.bottom,
-                       current_speed_mult)
-            # agent.update_state()
+        agent.move(simulation_area.left, simulation_area.top,
+                   simulation_area.right, simulation_area.bottom,
+                   current_speed_mult)
 
-        #agent.draw(screen)
+    # STEP 2: Infection logic
+    for i, agent in enumerate(agentArr):
+        for other_agent in agentArr[i + 1:]:
+            agent.infect(other_agent)
+            other_agent.infect(agent)
+
+    # STEP 3: Calculate hospital capacity
+    hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
+
+    # Get current hospitalised count
+    state_counts = count_agent_states(agentArr)
+    current_hospitalised = state_counts['hospitalised']
+
+    print(f"\n--- Day {current_day} ---")
+    print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
+    print(f"Total infected: {state_counts['infected']}")
+
+    # STEP 4: Check for agents that need hospitalisation
+    newly_hospitalised = 0
+
+    # Make a list of agents to check (to avoid modifying during iteration)
+    agents_to_check = [a for a in agentArr if a.state == "infected"]
+
+    for agent in agents_to_check:
+        if agent.needs_hospital(current_day):
+            if current_hospitalised < hospital_capacity_limit:
+                # Admit to hospital
+                agent.state = "hospitalised"
+                agent.hospital_timer = 0
+                agent.speed = 0
+                current_hospitalised += 1
+                newly_hospitalised += 1
+                print(f"✅ Agent {agent.id} ADMITTED to hospital. Now {current_hospitalised} in hospital")
+            else:
+                print(f"❌ Agent {agent.id} needs hospital but NO BEDS AVAILABLE")
+
+    if newly_hospitalised > 0:
+        print(f"Admitted {newly_hospitalised} new patients today")
+
+    # STEP 5: Update all agent states (this handles recovery, death, etc.)
     for agent in agentArr:
-        agent.update_state(current_day,current_hospitalised)
+        agent.update_state(current_day, current_hospitalised)
 
-    # only run infection logic when simulation playing
-    if simulation_running:
-        for i, agent in enumerate(agentArr):  # iterte through all agents using index
-            for other_agent in agentArr[i + 1:]:  # slice agent list, to avoid self infection
-                agent.infect(other_agent)  # attempt infect
-                other_agent.infect(agent)
-
-        #handle hospital admissions using needs_hospital()
-        if simulation_running:
-            # Calculate hospital capacity
-            hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
-
-            # Get current hospitalised count
-            state_counts = count_agent_states(agentArr)
-            current_hospitalised = state_counts['hospitalised']
-
-            print(f"Day {current_day}: Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
-
-            # Find agents that need hospitalisation
-            for agent in agentArr:
-                if agent.needs_hospital(current_day):
-                    if current_hospitalised < hospital_capacity_limit:
-                        # Admit to hospital
-                        agent.state = "hospitalised"
-                        agent.hospital_timer = 0
-                        agent.speed = 0
-                        current_hospitalised += 1
-                        print(f"Agent {agent.id} admitted to hospital. Now {current_hospitalised} in hospital")
-                    else:
-                        # No beds available - agent remains infected
-                        print(f"Agent {agent.id} needs hospital but NO BEDS AVAILABLE")
-
-
-    # hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
-    # current_hospitalised = sum(
-    #     1 for a in agentArr if a.state == "hospitalised")
-    #
-    # for agent in agentArr:
-    #     print(agent.id, agent.state, getattr(agent, 'days_infected', None))
-    #     if agent.needs_hospital():
-    #         if current_hospitalised < hospital_capacity_limit:
-    #             print(f"Hospitalising agent {agent.id} on day {current_day}")
-    #             agent.state = "hospitalised"
-    #             agent.hospital_timer = 0
-    #             current_hospitalised += 1
+    # STEP 6: Update the day
+    update_day()
 
 
 

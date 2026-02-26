@@ -222,6 +222,8 @@ class Agent:
             self.hospital_timer += 1
             self.speed = 0  # Hospitalised agents don't move
 
+            print(f"🏥 Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
+
             # # Check if they recover in hospital
             # if random.random() < self.hospital_recovery_rate:
             #     self.state = "immune"
@@ -269,6 +271,7 @@ class Agent:
                 self.speed =1
                 if hasattr(self, 'hospital_decision_made'):
                     delattr(self, 'hospital_decision_made')
+                    print(f"Agent {self.id} now susceptible again, reset hospital flag")
                 return
 
         #-------susceptible--------
