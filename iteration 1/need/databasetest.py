@@ -81,10 +81,10 @@ def save_simulation(simulation_name_input,customSlidersArr):
                 death_rate,
                 budget,
                 immunity_period,
-                infection_period,
+                infection_period
                
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes

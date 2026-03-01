@@ -10,7 +10,7 @@ from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
 #from databasetest import load_simulation_params
 #from databasetest import get_simulation_id_by_name, save_timestep_data, get_simulation_results
-
+#from keycode import draw_key
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -492,6 +492,7 @@ def draw_simulation_screen():
     #
     for agent in agentArr:
         agent.draw(screen)
+#    draw_key(screen, agentArr)
     #
     # pg.display.update()
 
@@ -751,7 +752,7 @@ def save_current_timestep():
         simulation_id=current_simulation_id,
         timestep=current_day,
         infected=counts['infected'],
-        hospitalised=counts['hospitalised'],
+        #hospitalised=counts['hospitalised'],
         deaths=counts['deaths'],
         recovered=counts['recovered']
     )

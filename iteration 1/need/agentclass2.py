@@ -326,8 +326,8 @@ class Agent:
         self.initial_infected= customSlidersArr[1].get_value()
         self.infection_probability= customSlidersArr[2].get_value()
         self.death_rate= customSlidersArr[3].get_value()
-        self.immunity_duration= customSlidersArr[6].get_value() #not working
-        self.infection_length= customSlidersArr[7].get_value()
+        self.immunity_duration= customSlidersArr[5].get_value() #not working
+        self.infection_length= customSlidersArr[6].get_value()
       #  self.hospitalisation_duration = customSlidersArr[8].get_value()  # Hospital Stay (Days)
        # self.hospital_recovery_rate = customSlidersArr[9].get_value() / 100.0  # Hospital Efficacy (%)
         print('using custom parameters') #debugging
