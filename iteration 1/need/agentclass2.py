@@ -31,14 +31,14 @@ class Agent:
         historic: bool = False,
         infection_length: int = 2000,
         immunity_duration: int=20,
-        hospital_timer: int = 0,
-        hospitalisation_rate: float = 0.3,  #  chance of being hospitalised when infected
-        hospitalisation_duration: int = 100,  #  how long they stay hospitalised
+        #hospital_timer: int = 0,
+        #hospitalisation_rate: float = 0.3,  #  chance of being hospitalised when infected
+        #hospitalisation_duration: int = 100,  #  how long they stay hospitalised
 
         ):
 
-        self.hospital_checked = False
-
+        #self.hospital_checked = False
+        # Load parameters from a simulation if provided
         if sim_name:
             params_dict = load_agent_params(sim_name)
             if params_dict:
@@ -47,18 +47,18 @@ class Agent:
                 self.infection_length = params_dict["infection_duration"]
                 self.immunity_duration = params_dict["immunity_period"]
                 print('loaded parameters')
-                self.hospital_capacity = params_dict["hospital_capacity"]
-                self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
-                self.hospitalisation_duration = params_dict["hospital_duration"]
-                self.hospitalisation_rate = params_dict["hospitalisation_rate"]
-                print("Loaded hospitalisation rate:", self.hospitalisation_rate)
+                #self.hospital_capacity = params_dict["hospital_capacity"]
+                #self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
+                #self.hospitalisation_duration = params_dict["hospital_duration"]
+                #self.hospitalisation_rate = params_dict["hospitalisation_rate"]
+                #print("Loaded hospitalisation rate:", self.hospitalisation_rate)
 
         else:
             self.infection_length = infection_length
             self.immunity_duration = immunity_duration
             self.death_rate = death_rate
             self.infection_probability = infection_probability
-            self.hospitalisation_rate = hospitalisation_rate
+           # self.hospitalisation_rate = hospitalisation_rate
            # self.hospitalisation_duration = hospitalisation_duration
            # self.hospital_recovery_rate: float = self.immunity_rate * 0.8  # chance of recovering in hospital
 
@@ -78,7 +78,7 @@ class Agent:
 
         self.compliant = compliant
         self.immunity_timer = immunity_timer
-        self.hospital_timer = hospital_timer
+        #self.hospital_timer = hospital_timer
 
         self.historic = historic
         #self.hospitalisation_rate = hospitalisation_rate
@@ -151,28 +151,28 @@ class Agent:
             self.vy *= -1
 
 
-    #agents can only request the hospital
-    def needs_hospital(self,current_day):
-        """
-             Returns True at start of infection if the agent requires hospital.
-             """
-        if self.state != 'infected':
-            return False
+    # #agents can only request the hospital
+    # def needs_hospital(self,current_day):
+    #     """
+    #          Returns True at start of infection if the agent requires hospital.
+    #          """
+    #     if self.state != 'infected':
+    #         return False
+    #
+    #
+    #     print("Checking hospital for", self.id, "state:", self.state)
+    #     if self.state == "infected":
+    #         if not hasattr(self, 'hospital_checked'):
+    #             self.hospital_checked = True
+    #             need = random.random() < self.hospitalisation_rate
+    #             if need:
+    #                 print(f"Agent {self.id} needs hospitalisation on day {current_day}")
+    #                 return need
+    #     return False
 
 
-        print("Checking hospital for", self.id, "state:", self.state)
-        if self.state == "infected":
-            if not hasattr(self, 'hospital_checked'):
-                self.hospital_checked = True
-                need = random.random() < self.hospitalisation_rate
-                if need:
-                    print(f"Agent {self.id} needs hospitalisation on day {current_day}")
-                    return need
-        return False
 
-
-
-    def update_state(self, current_day,current_hospitalised):
+    def update_state(self):
         """update infection timer, handle recovery"""
         #------infected------------
         if self.state == "infected":
@@ -218,34 +218,34 @@ class Agent:
 
 
         # ------ HOSPITALISED ------------
-        elif self.state == "hospitalised":
-            self.hospital_timer += 1
-            self.speed = 0  # Hospitalised agents don't move
-
-            print(f"🏥 Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
-
-            # # Check if they recover in hospital
-            # if random.random() < self.hospital_recovery_rate:
-            #     self.state = "immune"
-            #     self.speed = 1
-            #     self.immunity_timer = 0
-            #     print(f"Agent {self.id} recovered in hospital")  # Debug
-            #     return
-
-            print(f"Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
-            # Check if they die in hospital
-            if self.hospital_timer >= self.hospitalisation_duration:
-                if random.random() < self.hospital_recovery_rate:
-                    self.state = "immune"
-                    self.immunity_timer = 0
-                    self.speed = 1
-                    print(f"Agent {self.id} recovered in hospital")  # Debug
-                    return
-                else:
-                    self.state = "dead"
-                    self.speed = 0
-                    print(f"Agent {self.id} dead in hospital")  # Debug
-                    return
+        # elif self.state == "hospitalised":
+        #     self.hospital_timer += 1
+        #     self.speed = 0  # Hospitalised agents don't move
+        #
+        #     print(f"🏥 Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
+        #
+        #     # # Check if they recover in hospital
+        #     # if random.random() < self.hospital_recovery_rate:
+        #     #     self.state = "immune"
+        #     #     self.speed = 1
+        #     #     self.immunity_timer = 0
+        #     #     print(f"Agent {self.id} recovered in hospital")  # Debug
+        #     #     return
+        #
+        #     print(f"Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
+        #     # Check if they die in hospital
+        #     if self.hospital_timer >= self.hospitalisation_duration:
+        #         if random.random() < self.hospital_recovery_rate:
+        #             self.state = "immune"
+        #             self.immunity_timer = 0
+        #             self.speed = 1
+        #             print(f"Agent {self.id} recovered in hospital")  # Debug
+        #             return
+        #         else:
+        #             self.state = "dead"
+        #             self.speed = 0
+        #             print(f"Agent {self.id} dead in hospital")  # Debug
+        #             return
 
                 #return
 
@@ -269,16 +269,17 @@ class Agent:
             if self.immunity_timer > self.immunity_duration:
                 self.state = 'susceptible'
                 self.speed =1
-                if hasattr(self, 'hospital_decision_made'):
-                    delattr(self, 'hospital_decision_made')
-                    print(f"Agent {self.id} now susceptible again, reset hospital flag")
+                print(f"Agent {self.id} is now susceptible again")
+                # if hasattr(self, 'hospital_decision_made'):
+                #     delattr(self, 'hospital_decision_made')
+                #     print(f"Agent {self.id} now susceptible again, reset hospital flag")
                 return
 
         #-------susceptible--------
         elif self.state == "susceptible":
             self.speed = 1
-            if hasattr(self, 'hospital_decision_made'):
-                delattr(self, 'hospital_decision_made')
+            # if hasattr(self, 'hospital_decision_made'):
+            #     delattr(self, 'hospital_decision_made')
 
         #---------dead-------------
         elif self.state == "dead":
@@ -298,8 +299,8 @@ class Agent:
             colour = con.BLACK
         elif self.state == "susceptible":
             colour = con.BLUE
-        elif self.state == "hospitalised":
-            colour = con.PURPLE
+        # elif self.state == "hospitalised":
+        #     colour = con.PURPLE
         #render agent
         pg.draw.circle(screen, colour, (int(self.x), int(self.y)), self.radius)
 
@@ -327,11 +328,11 @@ class Agent:
         self.death_rate= customSlidersArr[3].get_value()
         self.immunity_duration= customSlidersArr[6].get_value() #not working
         self.infection_length= customSlidersArr[7].get_value()
-        self.hospitalisation_duration = customSlidersArr[8].get_value()  # Hospital Stay (Days)
-        self.hospital_recovery_rate = customSlidersArr[9].get_value() / 100.0  # Hospital Efficacy (%)
+      #  self.hospitalisation_duration = customSlidersArr[8].get_value()  # Hospital Stay (Days)
+       # self.hospital_recovery_rate = customSlidersArr[9].get_value() / 100.0  # Hospital Efficacy (%)
         print('using custom parameters') #debugging
-        print(f"DEBUG: hospitalisation_duration = {self.hospitalisation_duration}")
-        print(f"DEBUG: hospital_recovery_rate = {self.hospital_recovery_rate}")
+       # print(f"DEBUG: hospitalisation_duration = {self.hospitalisation_duration}")
+       # print(f"DEBUG: hospital_recovery_rate = {self.hospital_recovery_rate}")
 
     def display_vals(self):
         print(f'''

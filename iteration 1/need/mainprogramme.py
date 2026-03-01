@@ -36,11 +36,11 @@ sim_duration = 0
 current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
 results = [ ]
-hospital_capacity =0
+#hospital_capacity =0
 FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
-current_hospitalised = 0
+#current_hospitalised = 0
 
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -296,19 +296,13 @@ Slider((sliders_x, sliders_y+110), (500, 20), 3, 1, 170,'Initial Number of Infec
 Slider((sliders_x, sliders_y+185), (500, 20), 0.05, 0, 1,'Infection Rate'),
 Slider((sliders_x, sliders_y+260), (500, 20), 0.01, 0, 1,'Death Rate'),
 Slider((sliders_x, sliders_y+335), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
-Slider((sliders_x, sliders_y+485), (500, 20), 30, 10, 95,'Hospital Capacity (%)'),
 Slider((sliders_x, sliders_y+560), (500, 20), 10, 1, 100000,'Immunity Period (Days)',True),
 Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True),
-Slider((sliders_x, sliders_y+710), (500, 20), 5, 2, 30,'Hospital Stay (Days)',True),
-Slider((sliders_x, sliders_y+785), (500, 20), 40, 3, 80,'Hospital Recovery Rate (efficacy %)')
         ]
 #array of sliders for historic page
 historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 200 ,'Population Size', True),
 Slider((sliders_x-650, sliders_y+105), (500, 20), 3, 1, 170,'Initial Number of Infected Agents',True),
-Slider((sliders_x-650, sliders_y+180), (500, 20), 30, 10, 95,'Hospital Capacity (%)'),
-Slider((sliders_x-650, sliders_y+255), (500, 20), 5, 2, 30,'Hospital Stay',True),
 Slider((sliders_x-650, sliders_y+330), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
-Slider((sliders_x, sliders_y+405), (500, 20), 40, 3, 80,'Hospital Recovery Rate (efficacy %)'),
 ]
 #array of buttons for historic page
 historicButtonsArr = [
@@ -503,7 +497,7 @@ def draw_simulation_screen():
 
 
 def update_simulation():
-    global current_speed_mult, hospital_capacity, current_hospitalised
+    global current_speed_mult
 
     current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
@@ -523,41 +517,25 @@ def update_simulation():
             other_agent.infect(agent)
 
     # STEP 3: Calculate hospital capacity
-    hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
+    #hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
 
     # Get current hospitalised count
     state_counts = count_agent_states(agentArr)
-    current_hospitalised = state_counts['hospitalised']
+    #current_hospitalised = state_counts['hospitalised']
 
     print(f"\n--- Day {current_day} ---")
-    print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
+   # print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
     print(f"Total infected: {state_counts['infected']}")
 
     # STEP 4: Check for agents that need hospitalisation
-    newly_hospitalised = 0
+    #newly_hospitalised = 0
 
     # Make a list of agents to check (to avoid modifying during iteration)
-    agents_to_check = [a for a in agentArr if a.state == "infected"]
 
-    for agent in agents_to_check:
-        if agent.needs_hospital(current_day):
-            if current_hospitalised < hospital_capacity_limit:
-                # Admit to hospital
-                agent.state = "hospitalised"
-                agent.hospital_timer = 0
-                agent.speed = 0
-                current_hospitalised += 1
-                newly_hospitalised += 1
-                print(f"✅ Agent {agent.id} ADMITTED to hospital. Now {current_hospitalised} in hospital")
-            else:
-                print(f"❌ Agent {agent.id} needs hospital but NO BEDS AVAILABLE")
-
-    if newly_hospitalised > 0:
-        print(f"Admitted {newly_hospitalised} new patients today")
 
     # STEP 5: Update all agent states (this handles recovery, death, etc.)
     for agent in agentArr:
-        agent.update_state(current_day, current_hospitalised)
+        agent.update_state()
 
     # STEP 6: Update the day
     update_day()
@@ -733,7 +711,7 @@ def count_agent_states(agentArr):
         'susceptible': 0,
         'immune': 0,
         'dead': 0,
-        'hospitalised': 0,
+       # 'hospitalised': 0,
     }
     for agent in agentArr:
         if agent.state in counts: #validation, ensures agent state is valid
@@ -741,7 +719,7 @@ def count_agent_states(agentArr):
         #return current value of states
     return {
         'infected': counts['infected'],
-        'hospitalised': counts['hospitalised'],
+       # 'hospitalised': counts['hospitalised'],
         'deaths': counts['dead'],
         'recovered': counts['immune']
     }
@@ -937,13 +915,6 @@ while running:
                             current_day = 0
                             day_timer = 0
 
-                            # Set hospital capacity BEFORE creating agents
-                            if historic_virus != 0:  # HISTORIC VIRUS
-                                hospital_capacity = historicSlidersArr[2].get_value()  # Hospital Capacity (%) slider
-                                print(f"Setting hospital capacity to {hospital_capacity}%")
-                            else:  # CUSTOM VIRUS
-                                hospital_capacity = customSlidersArr[5].get_value()  # Hospital Capacity (%) slider
-                                print(f"Setting hospital capacity to {hospital_capacity}%")
 
                             # then initialise agents
                             if sim_name:  # LOADING A SAVED SIMULATION

@@ -55,11 +55,11 @@ def save_simulation(simulation_name_input,customSlidersArr):
         float(customSlidersArr[2].get_value()),  # infection_rate
         float(customSlidersArr[3].get_value()),  # death_rate
         int(customSlidersArr[4].get_value()),  # budget
-        int(customSlidersArr[5].get_value()),  # hospital_capacity
-        int(customSlidersArr[6].get_value()),  # immunity_period
-        int(customSlidersArr[7].get_value()),  # infection_period
-        int(customSlidersArr[8].get_value()),  #hospital stay
-        int(customSlidersArr[9].get_value()),  #hospital efficacy
+      #  int(customSlidersArr[5].get_value()),  # hospital_capacity
+        int(customSlidersArr[5].get_value()),  # immunity_period
+        int(customSlidersArr[6].get_value()),  # infection_period
+      #  int(customSlidersArr[8].get_value()),  #hospital stay
+      #  int(customSlidersArr[9].get_value()),  #hospital efficacy
     ]
 
     population_size = slider_values[0]
@@ -80,14 +80,11 @@ def save_simulation(simulation_name_input,customSlidersArr):
                 infection_rate,
                 death_rate,
                 budget,
-                hospital_capacity,
                 immunity_period,
                 infection_period,
-                hospital_stay_days,
-                hospital_efficacy
-                hospitalisation_rate
+               
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes
@@ -117,12 +114,12 @@ def load_agent_params(sim_name):
 
         "infection_probability": row[4],
         "death_rate": row[5],
-        "infection_duration": row[9],
-        "immunity_period": row[8],
-        "hospital_duration": row[10],
-        "hospital_capacity": row[7],
-        "hospital_efficacy": row[11],
-        "hospitalisation_rate": row[12],
+        "infection_duration": row[8],
+        "immunity_period": row[7],
+        #"hospital_duration": row[10],
+        #"hospital_capacity": row[7],
+        #"hospital_efficacy": row[11],
+        #"hospitalisation_rate": row[12],
 
     }
 
@@ -146,7 +143,7 @@ def load_simulation_params(sim_name):
     loaded_params_dict = {
         "population_size": row[2],
         "initial_infected": row[3],
-        "hospital_capacity": row[8],
+      #  "hospital_capacity": row[8],
 
     }
 
@@ -156,7 +153,7 @@ def load_simulation_params(sim_name):
 
 
 
-def save_timestep_data(simulation_id, timestep, infected, hospitalised, deaths, recovered):
+def save_timestep_data(simulation_id, timestep, infected, deaths, recovered):
     """
     Save data for a single timestep to the result table.
     """
@@ -167,9 +164,9 @@ def save_timestep_data(simulation_id, timestep, infected, hospitalised, deaths, 
         #write to db
         cursor.execute("""
             INSERT INTO result 
-            (simulation_id, timestep, infected, hospitalised, deaths, recovered)
+            (simulation_id, timestep, infected, deaths, recovered)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, (simulation_id, timestep, infected, hospitalised, deaths, recovered))
+        """, (simulation_id, timestep, infected, deaths, recovered))
 
         conn.commit()
         # for debugging
@@ -181,9 +178,9 @@ def save_timestep_data(simulation_id, timestep, infected, hospitalised, deaths, 
         print(f"Timestep {timestep} already exists, updating...")
         cursor.execute("""
             UPDATE result 
-            SET infected=?, hospitalised=?, deaths=?, recovered=?
+            SET infected=?, deaths=?, recovered=?
             WHERE simulation_id=? AND timestep=?
-        """, (infected, hospitalised, deaths, recovered, simulation_id, timestep))
+        """, (infected, deaths, recovered, simulation_id, timestep))
         conn.commit()
 
     except sqlite3.Error as e:
@@ -217,7 +214,7 @@ def get_simulation_results(simulation_id):
     cursor = conn.cursor() #def cursor
 
     cursor.execute("""
-        SELECT timestep, infected, hospitalised, deaths, recovered 
+        SELECT timestep, infected, deaths, recovered 
         FROM result 
         WHERE simulation_id = ?
         ORDER BY timestep
