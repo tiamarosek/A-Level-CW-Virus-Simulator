@@ -165,7 +165,7 @@ def save_timestep_data(simulation_id, timestep, infected, deaths, recovered):
         cursor.execute("""
             INSERT INTO result 
             (simulation_id, timestep, infected, deaths, recovered)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
         """, (simulation_id, timestep, infected, deaths, recovered))
 
         conn.commit()

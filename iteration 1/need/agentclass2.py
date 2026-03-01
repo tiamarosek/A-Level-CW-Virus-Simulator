@@ -5,39 +5,39 @@ import pygame as pg
 from databasetest import load_agent_params
 
 
-#screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
-#pg.display.set_caption('Virus Simulator')
-#clock = pg.time.Clock()
-#sim_name = None
+# screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
+# pg.display.set_caption('Virus Simulator')
+# clock = pg.time.Clock()
+# sim_name = None
 
 
 class Agent:
     def __init__(
-        self,
-        id: int,
-        state: str,
-        #compliant: bool = True,
-        x: float,
-        y: float,
-        sim_name: str = None, #name of sim being loaded
-        infection_timer: int = 0,
-        speed: float = 1.0,
-        infection_radius: float = 15,
-        infection_probability: float = 0.8,
-        compliant: bool = True,
-        immunity_timer: int = 0,
-        death_rate: float = 0.5,
-        immunity_rate: float = 0.5,
-        historic: bool = False,
-        infection_length: int = 2000,
-        immunity_duration: int=20,
-        #hospital_timer: int = 0,
-        #hospitalisation_rate: float = 0.3,  #  chance of being hospitalised when infected
-        #hospitalisation_duration: int = 100,  #  how long they stay hospitalised
+            self,
+            id: int,
+            state: str,
+            # compliant: bool = True,
+            x: float,
+            y: float,
+            sim_name: str = None,  # name of sim being loaded
+            infection_timer: int = 0,
+            speed: float = 1.0,
+            infection_radius: float = 15,
+            infection_probability: float = 0.8,
+            compliant: bool = True,
+            immunity_timer: int = 0,
+            death_rate: float = 0.5,
+            immunity_rate: float = 0.5,
+            historic: bool = False,
+            infection_length: int = 2000,
+            immunity_duration: int = 20,
+            # hospital_timer: int = 0,
+            # hospitalisation_rate: float = 0.3,  #  chance of being hospitalised when infected
+            # hospitalisation_duration: int = 100,  #  how long they stay hospitalised
 
-        ):
+    ):
 
-        #self.hospital_checked = False
+        # self.hospital_checked = False
         # Load parameters from a simulation if provided
         if sim_name:
             params_dict = load_agent_params(sim_name)
@@ -46,47 +46,45 @@ class Agent:
                 self.death_rate = params_dict["death_rate"]
                 self.infection_length = params_dict["infection_duration"]
                 self.immunity_duration = params_dict["immunity_period"]
-                print('loaded parameters')
-                #self.hospital_capacity = params_dict["hospital_capacity"]
-                #self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
-                #self.hospitalisation_duration = params_dict["hospital_duration"]
-                #self.hospitalisation_rate = params_dict["hospitalisation_rate"]
-                #print("Loaded hospitalisation rate:", self.hospitalisation_rate)
+                # print('loaded parameters')
+                # self.hospital_capacity = params_dict["hospital_capacity"]
+                # self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
+                # self.hospitalisation_duration = params_dict["hospital_duration"]
+                # self.hospitalisation_rate = params_dict["hospitalisation_rate"]
+                # print("Loaded hospitalisation rate:", self.hospitalisation_rate)
 
         else:
             self.infection_length = infection_length
             self.immunity_duration = immunity_duration
             self.death_rate = death_rate
             self.infection_probability = infection_probability
-           # self.hospitalisation_rate = hospitalisation_rate
-           # self.hospitalisation_duration = hospitalisation_duration
-           # self.hospital_recovery_rate: float = self.immunity_rate * 0.8  # chance of recovering in hospital
+        # self.hospitalisation_rate = hospitalisation_rate
+        # self.hospitalisation_duration = hospitalisation_duration
+        # self.hospital_recovery_rate: float = self.immunity_rate * 0.8  # chance of recovering in hospital
 
-        self.id = id#unique id of each agent
-        self.state = state# e.g. "susceptible", "infected", "immune", "dead"
-        #self.compliant = compliant#is agent compliant?
-        self.x = x #xpos of agent
-        self.y = y #ypos of agent
-        self.infection_timer = infection_timer #track time since infection
-        self.speed = speed#speed of agent
-        self.infection_radius = infection_radius #infection proximity range
-        self.radius = 4 #radius of agent
-        angle = random.uniform(0, 2 * math.pi) #angle of movement
-        self.vx = math.cos(angle)*self.speed #velocity in x direction
-        self.vy = math.sin(angle)*self.speed #velocity in y direction
+        self.id = id  # unique id of each agent
+        self.state = state  # e.g. "susceptible", "infected", "immune", "dead"
+        # self.compliant = compliant#is agent compliant?
+        self.x = x  # xpos of agent
+        self.y = y  # ypos of agent
+        self.infection_timer = infection_timer  # track time since infection
+        self.speed = speed  # speed of agent
+        self.infection_radius = infection_radius  # infection proximity range
+        self.radius = 4  # radius of agent
+        angle = random.uniform(0, 2 * math.pi)  # angle of movement
+        self.vx = math.cos(angle) * self.speed  # velocity in x direction
+        self.vy = math.sin(angle) * self.speed  # velocity in y direction
         self.immunity_rate = immunity_rate
 
         self.compliant = compliant
         self.immunity_timer = immunity_timer
-        #self.hospital_timer = hospital_timer
+        # self.hospital_timer = hospital_timer
 
         self.historic = historic
-        #self.hospitalisation_rate = hospitalisation_rate
-        #self.hospitalisation_duration = hospitalisation_duration
+        # self.hospitalisation_rate = hospitalisation_rate
+        # self.hospitalisation_duration = hospitalisation_duration
 
-
-
-       # self.sim_name = sim_name
+    # self.sim_name = sim_name
     # -------------------- METHODS --------------------
 
     def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult):
@@ -107,11 +105,11 @@ class Agent:
         self.x += self.vx
         self.y += self.vy
 
-        #Keep agent within simulation space
-       # self.x = max(0, min(width, self.x))
-       # self.y = max(0, min(height, self.y))
-        
-        #-------boundary handling --------
+        # Keep agent within simulation space
+        # self.x = max(0, min(width, self.x))
+        # self.y = max(0, min(height, self.y))
+
+        # -------boundary handling --------
         #
         # #left wall
         # if self.x - self.radius < 0:
@@ -150,7 +148,6 @@ class Agent:
             self.y = sim_bottom - self.radius
             self.vy *= -1
 
-
     # #agents can only request the hospital
     # def needs_hospital(self,current_day):
     #     """
@@ -170,20 +167,16 @@ class Agent:
     #                 return need
     #     return False
 
-
-
     def update_state(self):
         """update infection timer, handle recovery"""
-        #------infected------------
+        # ------infected------------
         if self.state == "infected":
             # print("Agent infected, checking hospitalisation")
             # print("Before:", self.state)
             # #self.state = "hospitalised"
             # print("After:", self.state)
             self.infection_timer += 1
-            self.speed = 0.5 #change all stay slow
-
-
+            self.speed = 0.5  # change all stay slow
 
             # # Check if agent should be hospitalised':
             # if self.infection_timer == 1:
@@ -203,7 +196,7 @@ class Agent:
             #         print(f"Agent {self.id} hospitalised")  # Debug
             #         #return
 
-            #recover after fixed period
+            # recover after fixed period
             if self.infection_timer > self.infection_length:
                 if random.random() < self.death_rate:
                     self.state = "dead"
@@ -211,7 +204,7 @@ class Agent:
                     print(f"Agent {self.id} died after {self.infection_timer} days")
                 else:
                     self.state = 'immune'
-                    self.immunity_timer =0
+                    self.immunity_timer = 0
                     self.speed = 1
                     print(f"Agent {self.id} became immune after {self.infection_timer} days")
                 return
@@ -247,50 +240,47 @@ class Agent:
         #             print(f"Agent {self.id} dead in hospital")  # Debug
         #             return
 
-                #return
+        # return
 
-            # # Maximum hospital stay
-            # if self.hospital_timer > self.hospitalisation_duration:
-            #     # After max stay, they either recover or die
-            #     if random.random() < self.hospital_recovery_rate:  #chance of recovery after max stay
-            #         self.state = "immune"
-            #         self.speed = 1
-            #     else:
-            #         self.state = "dead"
-            #         self.speed = 0
-            #         return
+        # # Maximum hospital stay
+        # if self.hospital_timer > self.hospitalisation_duration:
+        #     # After max stay, they either recover or die
+        #     if random.random() < self.hospital_recovery_rate:  #chance of recovery after max stay
+        #         self.state = "immune"
+        #         self.speed = 1
+        #     else:
+        #         self.state = "dead"
+        #         self.speed = 0
+        #         return
 
-        #------immune----------
+        # ------immune----------
         elif self.state == "immune":
             self.speed = 1
-            self.immunity_timer +=1
+            self.immunity_timer += 1
 
-            #mutation
+            # mutation
             if self.immunity_timer > self.immunity_duration:
                 self.state = 'susceptible'
-                self.speed =1
+                self.speed = 1
                 print(f"Agent {self.id} is now susceptible again")
                 # if hasattr(self, 'hospital_decision_made'):
                 #     delattr(self, 'hospital_decision_made')
                 #     print(f"Agent {self.id} now susceptible again, reset hospital flag")
                 return
 
-        #-------susceptible--------
+        # -------susceptible--------
         elif self.state == "susceptible":
             self.speed = 1
             # if hasattr(self, 'hospital_decision_made'):
             #     delattr(self, 'hospital_decision_made')
 
-        #---------dead-------------
+        # ---------dead-------------
         elif self.state == "dead":
             self.speed = 0
 
-
-
-
-    def draw(self,screen):
+    def draw(self, screen):
         """draw agent"""
-        #control colour based on state
+        # control colour based on state
         if self.state == "infected":
             colour = con.RED
         elif self.state == "immune":
@@ -301,91 +291,100 @@ class Agent:
             colour = con.BLUE
         # elif self.state == "hospitalised":
         #     colour = con.PURPLE
-        #render agent
+        # render agent
         pg.draw.circle(screen, colour, (int(self.x), int(self.y)), self.radius)
 
-    def set_historic_param(self,virus_name,virus_dict): #sets historical parameters
-        virus_data = virus_dict[virus_name] #dictionary of virus table
-        #retrieve parameters from data base
-        self.infection_probability =virus_data["infection_rate"]
+    def set_historic_param(self, virus_name, virus_dict):  # sets historical parameters
+        virus_data = virus_dict[virus_name]  # dictionary of virus table
+        # retrieve parameters from data base
+        self.infection_probability = virus_data["infection_rate"]
         self.death_rate = virus_data["mortality_rate"]
-        self.immunity_timer =virus_data["immunity_duration"]
-        self.immunity_rate= virus_data["immunity_rate"]
+        self.immunity_timer = virus_data["immunity_duration"]
+        self.immunity_rate = virus_data["immunity_rate"]
         self.infection_length = virus_data["infection_timer"]
 
-        #print for debugging
-        print (f"infection_rate={self.infection_probability}, "
-                f"mortality_rate={self.death_rate}, "
-                f"infection_length={self.infection_length}, "
-                f"immunity_duration={self.immunity_timer}, "
-                f"immunity_rate={self.immunity_rate}>")
+        # print for debugging
+        print(f"infection_rate={self.infection_probability}, "
+              f"mortality_rate={self.death_rate}, "
+              f"infection_length={self.infection_length}, "
+              f"immunity_duration={self.immunity_timer}, "
+              f"immunity_rate={self.immunity_rate}>")
 
-    def set_custom_param(self,customSlidersArr):
-        #read values from sliders and returns parameters to use
-        self.population_size= customSlidersArr[0].get_value()
-        self.initial_infected= customSlidersArr[1].get_value()
-        self.infection_probability= customSlidersArr[2].get_value()
-        self.death_rate= customSlidersArr[3].get_value()
-        self.immunity_duration= customSlidersArr[5].get_value() #not working
-        self.infection_length= customSlidersArr[6].get_value()
-      #  self.hospitalisation_duration = customSlidersArr[8].get_value()  # Hospital Stay (Days)
-       # self.hospital_recovery_rate = customSlidersArr[9].get_value() / 100.0  # Hospital Efficacy (%)
-        print('using custom parameters') #debugging
-       # print(f"DEBUG: hospitalisation_duration = {self.hospitalisation_duration}")
-       # print(f"DEBUG: hospital_recovery_rate = {self.hospital_recovery_rate}")
+    def set_custom_param(self, customSlidersArr):
+        # read values from sliders and returns parameters to use
+        self.population_size = customSlidersArr[0].get_value()
+        self.initial_infected = customSlidersArr[1].get_value()
+        self.infection_probability = customSlidersArr[2].get_value()
+        self.death_rate = customSlidersArr[3].get_value()
+        self.immunity_duration = customSlidersArr[5].get_value()  # not working
+        self.infection_length = customSlidersArr[6].get_value()
+        #  self.hospitalisation_duration = customSlidersArr[8].get_value()  # Hospital Stay (Days)
+        # self.hospital_recovery_rate = customSlidersArr[9].get_value() / 100.0  # Hospital Efficacy (%)
+        print('using custom parameters')  # debugging
+
+    # print(f"DEBUG: hospitalisation_duration = {self.hospitalisation_duration}")
+    # print(f"DEBUG: hospital_recovery_rate = {self.hospital_recovery_rate}")
 
     def display_vals(self):
         print(f'''
         {self.infection_probability} +
-        {self.compliant }+
-        {self.death_rate }+
+        {self.compliant}+
+        {self.death_rate}+
         {self.immunity_rate}+ 
         {self.infection_length}+
         {self.immunity_duration} ''')
 
-
-
-   #--------get methods---------------
+    # --------get methods---------------
     def getPopulationSize(self):
         return self.population_size
+
     def getInitialInfected(self):
         return self.initial_infected
 
-    #-----set methods-------------------:
+    # -----set methods-------------------:
 
-    def set_id(self,id):
+    def set_id(self, id):
         self.id = id
-    def set_state(self,state):
+
+    def set_state(self, state):
         self.state = state
-    def set_compliant(self,compliant):
+
+    def set_compliant(self, compliant):
         self.compliant = compliant
-    def set_x(self,x):
+
+    def set_x(self, x):
         self.x = x
-    def set_y(self,y):
+
+    def set_y(self, y):
         self.y = y
 
-    def check_proximity(self,other_agent):
-        xdist = abs(self.x - other_agent.x) #find x distance between 2 agents
-        ydist = abs(self.y - other_agent.y) #find y distance between 2 agents
-        distance = math.sqrt(xdist**2 + ydist**2) #calculate magnitude of distance
+    def check_proximity(self, other_agent):
+        xdist = abs(self.x - other_agent.x)  # find x distance between 2 agents
+        ydist = abs(self.y - other_agent.y)  # find y distance between 2 agents
+        distance = math.sqrt(xdist ** 2 + ydist ** 2)  # calculate magnitude of distance
         return distance
 
-    def infect(self,other_agent):
-        if self.state != "infected": #agent must be infected to infect
+    def infect(self, other_agent, mask_mandate_active, MASK_EFFECTIVENESS):
+        if self.state != "infected":  # agent must be infected to infect
             return
-        if other_agent.state != "susceptible": #agent must be susceptible to be infected
+        if other_agent.state != "susceptible":  # agent must be susceptible to be infected
             return
 
-        if self.check_proximity(other_agent) <= self.infection_radius: #if distance within infection radius
-            if random.random() < self.infection_probability: #generate randum number
-                other_agent.state = "infected" #infect susceptible agent
+        if mask_mandate_active: #if mask mandate imposed
+            if other_agent.compliant: #ensure affects agent to be infected
+                self.infection_probability *= (1 - MASK_EFFECTIVENESS) #decrease infection probability
+
+        if self.check_proximity(other_agent) <= self.infection_radius:  # if distance within infection radius
+            if random.random() < self.infection_probability:  # generate randum number
+                other_agent.state = "infected"  # infect susceptible agent
                 # other_agent.update_state()#update agent state
                 print(f"Agent {other_agent.id} infected by {self.id}")  # Debug
 
     # def load_params(self):
     #     agent_params_dict = load_agent_params(sim_name)
 
-#-----------initialise population func--------
+
+# -----------initialise population func--------
 
 def initialise_population(
         population_size: int,
@@ -394,7 +393,7 @@ def initialise_population(
         y_min,
         x_max,
         y_max,
-        sim_name: str=None
+        sim_name: str = None
 ):
     """
     Creates a list of Agent objects,
@@ -404,7 +403,7 @@ def initialise_population(
 
     populationArr = []
 
-    for i in range(population_size): #iterate through populationArr
+    for i in range(population_size):  # iterate through populationArr
         #  assign Random initial position to each agent
         x = random.uniform(x_min, x_max)
         y = random.uniform(y_min, y_max)
@@ -413,8 +412,8 @@ def initialise_population(
             id=i,
             x=x,
             y=y,
-            state= 'susceptible',
-            sim_name=sim_name #if provided, parameters will load
+            state='susceptible',
+            sim_name=sim_name  # if provided, parameters will load
         )
 
         populationArr.append(agent)

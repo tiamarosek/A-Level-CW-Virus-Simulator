@@ -40,6 +40,18 @@ results = [ ]
 FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
+#mask_mandate_active = False
+mask_mandate_active = False #bool is it active
+mask_mandate_start_day = -20 #when mandate first started
+last_mask_day = -20  # so the first mandate can start immediately
+MASK_DURATION = 14 #how long mandate lasts for
+MASK_COOLDOWN = 20 #delay before imposing another mandate
+MASK_EFFECTIVENESS = 0.5  # reduces infection probability by 50% for compliant agents
+#MASK_COOLDOWN = 11  # delay before mask mandate takes effect
+# On-screen message system
+onscreen_message = ""
+message_timer = 0 #how long message has been showing for
+MESSAGE_DURATION = 180  # Frames to show message (3 seconds at 60fps)
 #current_hospitalised = 0
 
 virus_name_box = textbox.TextBox(
@@ -440,6 +452,29 @@ vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_po
 
 sim_next= nextButton
 
+
+def draw_message():
+    """Draw simple message at top of screen"""
+    if message_timer > 0:
+        # Create font
+        font = con.FONT_MEDIUM
+
+        # Render text
+        text_surface = font.render(message_text, True, message_color)
+
+        # Position at top center
+        text_x = con.WIDTH // 2 - text_surface.get_width() // 2
+        text_y = 100
+
+        bg_rect = pg.Rect(text_x - 10, text_y - 5,
+                          text_surface.get_width() + 20,
+                          text_surface.get_height() + 10)
+        pg.draw.rect(screen, con.PANEL_COLOUR, bg_rect)
+        pg.draw.rect(screen, con.WHITE, bg_rect, 2)  # Border
+
+        # Draw text
+        screen.blit(text_surface, (text_x, text_y))
+
 def draw_simulation_screen():
 
     """Draw page where simulation takes place."""
@@ -492,13 +527,15 @@ def draw_simulation_screen():
     #
     for agent in agentArr:
         agent.draw(screen)
+
+    draw_message()
 #    draw_key(screen, agentArr)
     #
     # pg.display.update()
 
 
 def update_simulation():
-    global current_speed_mult
+    global current_speed_mult, MASK_COOLDOWN, mask_mandate_active
 
     current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
@@ -514,8 +551,19 @@ def update_simulation():
     # STEP 2: Infection logic
     for i, agent in enumerate(agentArr):
         for other_agent in agentArr[i + 1:]:
-            agent.infect(other_agent)
-            other_agent.infect(agent)
+            agent.infect(other_agent, mask_mandate_active, MASK_EFFECTIVENESS)
+            other_agent.infect(agent, mask_mandate_active, MASK_EFFECTIVENESS)
+
+    # if mask_mandate_active:
+    #     if MASK_COOLDOWN > 0:
+    #         MASK_COOLDOWN -= 1
+    #         print(f"cannot start mask mandate, wait {MASK_COOLDOWN} days")
+    #     else:
+    #         # Apply mask effect
+    #         for agent in agentArr:
+    #             agent.infection_probability *= 0.5  # reduce by 50%
+    #         print("Mask mandate active: infection probability reduced")
+    #         mask_mandate_active = False  # reset so it doesn’t apply again
 
     # STEP 3: Calculate hospital capacity
     #hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
@@ -524,9 +572,9 @@ def update_simulation():
     state_counts = count_agent_states(agentArr)
     #current_hospitalised = state_counts['hospitalised']
 
-    print(f"\n--- Day {current_day} ---")
-   # print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
-    print(f"Total infected: {state_counts['infected']}")
+   #  print(f"\n--- Day {current_day} ---")
+   # # print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
+   #  print(f"Total infected: {state_counts['infected']}")
 
     # STEP 4: Check for agents that need hospitalisation
     #newly_hospitalised = 0
@@ -762,8 +810,11 @@ def save_current_timestep():
 
 
 def update_day():
-    global current_day, day_timer, FRAMES_PER_DAY
+    global current_day, day_timer, FRAMES_PER_DAY, mask_mandate_start_day, mask_mandate_active, last_mask_day
+    global message_text, message_timer, message_color
     if simulation_running:
+        #print(f"\n--- Day {current_day} ---")
+        #print(f"Total infected: {state_counts['infected']}")
         # Accumulate time based on speed
         day_timer += 1 * current_speed_mult
 
@@ -771,6 +822,17 @@ def update_day():
         if day_timer >= FRAMES_PER_DAY:
             current_day += 1
             day_timer = 0
+
+            # Handle mask mandate duration
+            if mask_mandate_active:
+                days_active = current_day - mask_mandate_start_day
+                if days_active >= MASK_DURATION:
+                    mask_mandate_active = False
+                    #mask_mandate_timer = 0
+                    print(f"Mask mandate ended on day {current_day}")
+                    message_text = f"Mask mandate ended on day {current_day}"
+                    message_timer = 120
+                    message_color = con.GREEN
 
             # Save data for this timestep
             save_current_timestep()
@@ -993,7 +1055,27 @@ while running:
                 if lockdownButton.check_click(event):
                     print('imposing lockdown')
                 if maskButton.check_click(event):
-                    print('applying mask mandate')
+                    if not mask_mandate_active:
+                        if current_day - last_mask_day >=MASK_COOLDOWN: #ensure not spamming intervention
+                            mask_mandate_active = True
+                            mask_mandate_start_day = current_day
+                            last_mask_day = current_day
+                            print(f'mask mandate started on day {current_day}')
+                            message_text = f"Mask mandate started on day {current_day}"
+                            message_timer = 120  # 2 seconds at 60fps
+                            message_color = con.GREEN
+                        else:
+                            days_to_wait = MASK_COOLDOWN- (current_day-last_mask_day)
+                            print(f' cannot start mask mandate, wait {days_to_wait} days')
+                            message_text = f"Wait {days_to_wait} more days!"
+                            message_timer = 60  # 1 second
+                            message_color = con.RED
+                    else:
+                        print(f'mask mandate active, cannot apply')
+                        message_text = "Mask already active!"
+                        message_timer = 45  # 0.75 seconds
+                        message_color = con.RED
+
                 if vaccineButton.check_click(event):
                     print('creating vaccines')
                 if sim_next.check_click(event) and not simulation_running:
@@ -1063,6 +1145,9 @@ while running:
         update_simulation()
         draw_simulation_screen()
         update_day()
+        # Update message timer
+        if message_timer > 0:
+            message_timer -= 1
         #print(current_day)
     elif current_page == 'dashboard_page':
         draw_dashboard_page()

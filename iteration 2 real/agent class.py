@@ -118,7 +118,7 @@ class Agent:
 
     def apply_intervention(self, intervention: dict):
         """Apply policy interventions (e.g. masks, speed limits)."""
-        if intervention.get("mask_mandate") and self.compliant:
+        if intervention.get("mask_mandate_active") and self.compliant:
             self.maskWorn = True
 
         if "speed_limit" in intervention:
