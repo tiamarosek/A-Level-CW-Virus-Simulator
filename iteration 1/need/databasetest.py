@@ -99,7 +99,7 @@ def save_simulation(simulation_name_input,customSlidersArr):
         return simulation_id  # Return the ID
 
     except Exception as e:
-        print("Error saving simulation:", e)
+        print("Error saving simulation:", e) #return error to user
 
 def load_agent_params(sim_name):
     conn = sqlite3.connect("VirusSimulatorDB.db") #connect to DB
