@@ -54,6 +54,12 @@ message_timer = 0 #how long message has been showing for
 MESSAGE_DURATION = 180  # Frames to show message (3 seconds at 60fps)
 #current_hospitalised = 0
 
+# Budget system
+initial_budget = 150000000  # Default from slider
+current_budget = initial_budget
+MASK_MANDATE_COST = 100000  # 100k per mandate
+
+#---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
     y=con.HEIGHT -60 ,
@@ -380,7 +386,7 @@ edit_params_panel = Button(
 )
 
 stats_panel = Button(
-    txt="AVAILABLE ",
+    txt="  ",
     x_pos=con.WIDTH - int(con.WIDTH * 0.18) - int(con.WIDTH * 0.02),
     y_pos=key_panel.y_pos,
     pWidth=int(con.WIDTH * 0.18),
@@ -491,6 +497,32 @@ def draw_simulation_screen():
     key_panel.draw()
     edit_params_panel.draw()
     stats_panel.draw()
+    # Draw budget on stats panel
+    budget_font = con.FONT_SMALL
+
+    # Format budget with commas
+    budget_text = f"Budget: £{current_budget:,}"
+
+    # Change color based on budget level
+    if current_budget < MASK_MANDATE_COST:
+        budget_colour = con.RED  # Can't afford mandate
+    elif current_budget < MASK_MANDATE_COST * 2:
+        budget_colour = con.PURPLE  # Low budget warning
+    else:
+        budget_colour = con.GREEN  # Healthy budget
+
+    budget_surface = budget_font.render(budget_text, True, budget_colour)
+
+    # Position on stats panel
+    budget_x = stats_panel.x_pos + 10
+    budget_y = stats_panel.y_pos + 40
+
+    screen.blit(budget_surface, (budget_x, budget_y))
+
+    # Show mandate cost
+    cost_text = f"Mandate cost: £{MASK_MANDATE_COST:,}"
+    cost_surface = budget_font.render(cost_text, True, con.WHITE)
+    screen.blit(cost_surface, (budget_x, budget_y + 25))
     run_simulation_button.draw()
     intervention_panel.draw()
 
@@ -898,6 +930,8 @@ while running:
                                     sim_name = loaded_sim_name  # Store the name for later use
                                     population_size = sim_params['population_size']
                                     initial_infected = sim_params['initial_infected']
+                                    initial_budget = sim_params['budget']
+                                    current_budget = initial_budget
                                     historic_virus = 0 #reset flag
 
 
@@ -930,6 +964,9 @@ while running:
                     previous_page = current_page
                     population_size = historicSlidersArr[0].get_value()
                     initial_infected = historicSlidersArr[1].get_value()
+                    # SET BUDGET FROM HISTORIC SLIDER
+                    current_budget = historicSlidersArr[2].get_value()  # Budget slider at index 2
+                    initial_budget = current_budget
                     current_page = 'simulation_page'
                 elif backButton.check_click(event):
 
@@ -960,6 +997,9 @@ while running:
                         current_simulation_name = user_text #store name of sim
                         population_size = customSlidersArr[0].get_value()
                         initial_infected = customSlidersArr[1].get_value()
+                        # SET BUDGET FROM CUSTOM SLIDER
+                        current_budget = customSlidersArr[4].get_value()  # Budget slider at index 4
+                        initial_budget = current_budget
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
             elif current_page == 'simulation_page':
@@ -1057,13 +1097,23 @@ while running:
                 if maskButton.check_click(event):
                     if not mask_mandate_active:
                         if current_day - last_mask_day >=MASK_COOLDOWN: #ensure not spamming intervention
-                            mask_mandate_active = True
-                            mask_mandate_start_day = current_day
-                            last_mask_day = current_day
-                            print(f'mask mandate started on day {current_day}')
-                            message_text = f"Mask mandate started on day {current_day}"
-                            message_timer = 120  # 2 seconds at 60fps
-                            message_color = con.GREEN
+                            if current_budget >= MASK_MANDATE_COST: #ensure enough funds
+                                current_budget -= MASK_MANDATE_COST
+                                #activate
+                                mask_mandate_active = True
+                                mask_mandate_start_day = current_day
+                                last_mask_day = current_day
+                                print(f'mask mandate started on day {current_day}')
+                                message_text = (f"Mask mandate started on day {current_day}, "
+                                                f"Cost: £{MASK_MANDATE_COST:,} | Budget left: £{current_budget:,}")
+                                message_timer = 120  # 2 seconds at 60fps
+                                message_color = con.GREEN
+                            else:
+                                # Insufficient budget message
+                                message_text = f"Insufficient budget! Need £{MASK_MANDATE_COST - current_budget:,} more"
+                                message_timer = 120
+                                message_color = con.RED
+                                print(f'Cannot start mandate: insufficient budget (£{current_budget:,} remaining)')
                         else:
                             days_to_wait = MASK_COOLDOWN- (current_day-last_mask_day)
                             print(f' cannot start mask mandate, wait {days_to_wait} days')

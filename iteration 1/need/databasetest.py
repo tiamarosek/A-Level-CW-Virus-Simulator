@@ -143,7 +143,7 @@ def load_simulation_params(sim_name):
     loaded_params_dict = {
         "population_size": row[2],
         "initial_infected": row[3],
-      #  "hospital_capacity": row[8],
+        "budget": row[6],
 
     }
 
