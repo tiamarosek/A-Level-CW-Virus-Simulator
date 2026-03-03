@@ -59,6 +59,30 @@ initial_budget = 150000000  # Default from slider
 current_budget = initial_budget
 MASK_MANDATE_COST = 100000  # 100k per mandate
 
+# Vaccine constants
+VACCINE_TYPE1_NAME = "Quick Vaccine"
+VACCINE_TYPE1_DESC = "Fast to produce, cheap, less effective" #description
+VACCINE_TYPE1_COST = 50000  # Cheaper
+VACCINE_TYPE1_PRODUCTION_TIME = 7  # Days to produce
+VACCINE_TYPE1_EFFECTIVENESS = 0.4  # 40% effective
+
+VACCINE_TYPE2_NAME = "Advanced Vaccine"
+VACCINE_TYPE2_DESC = "Slow to produce, expensive, highly effective"
+VACCINE_TYPE2_COST = 200000  # More expensive
+VACCINE_TYPE2_PRODUCTION_TIME = 21  # Days to produce
+VACCINE_TYPE2_EFFECTIVENESS = 0.65  # 65% effective
+
+# Vaccine state tracking
+VACCINE_INACTIVE = 0
+VACCINE_PRODUCING = 1
+VACCINE_ACTIVE = 2
+vaccine_state = VACCINE_INACTIVE  # 0=inactive, 1=producing, 2=active
+vaccine_type_selected = None  # 1 or 2
+vaccine_production_start_day = 0
+vaccine_production_end_day = 0
+vaccine_effectiveness = 0
+vaccine_cost = 0
+showing_vaccine_selection = False  # Flag to show/hide vaccine selection popup
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
