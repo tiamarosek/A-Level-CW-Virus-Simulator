@@ -235,3 +235,26 @@ def clear_simulation_results(simulation_id):
     conn.commit()
     conn.close()
     print(f"Cleared results for simulation ID: {simulation_id}")
+
+
+def save_intervention(simulation_id, intervention_type, start, end):
+    """save intervention to DB,
+    intervention_type: 'm' for masks, 'l' for lockdown, 'v' for vaccines"""
+
+    conn = sqlite3.connect("VirusSimulatorDB.db")  # connect to db
+    cursor = conn.cursor()  # def cursor
+
+    try:#insert into DB
+        cursor.execute("""
+        INSERT INTO intervention
+        (simulation_id, type, start, end)
+        VALUES (?, ?, ?, ?) """, (simulation_id, intervention_type, start, end))
+
+        conn.commit() #commit to db
+        print(f"Intervention saved for simulation {simulation_id}")
+
+    except sqlite3.Error as e:
+        print(f"Database error when saving intervention: {e}") #feedback if not worked
+        conn.rollback() # undo all changes made if error
+    finally:
+        conn.close() #close db no matter outcome

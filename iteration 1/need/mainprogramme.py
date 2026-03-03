@@ -5,7 +5,7 @@ import textbox
 #import sys
 import constants as con
 #import sqlite3
-from databasetest import load_viruses
+from databasetest import load_viruses, save_intervention
 from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
 #from databasetest import load_simulation_params
@@ -1098,12 +1098,19 @@ while running:
                     if not mask_mandate_active:
                         if current_day - last_mask_day >=MASK_COOLDOWN: #ensure not spamming intervention
                             if current_budget >= MASK_MANDATE_COST: #ensure enough funds
-                                current_budget -= MASK_MANDATE_COST
+                                current_budget -= MASK_MANDATE_COST #deduct funds
                                 #activate
                                 mask_mandate_active = True
-                                mask_mandate_start_day = current_day
-                                last_mask_day = current_day
-                                print(f'mask mandate started on day {current_day}')
+                                mask_mandate_start_day = current_day #store start date
+                                last_mask_day = current_day #increment end day each day
+
+                                if current_simulation_name:
+                                    current_simulation_id = get_simulation_id_by_name(current_simulation_name) #get id
+                                    mask_end_day = current_day + MASK_DURATION       #m for masks
+                                    save_intervention(current_simulation_id,'m', current_day, mask_end_day) #save to db
+
+                                print(f'mask mandate started on day {current_day}') #debug
+                                #output on-screen feedback to user
                                 message_text = (f"Mask mandate started on day {current_day}, "
                                                 f"Cost: £{MASK_MANDATE_COST:,} | Budget left: £{current_budget:,}")
                                 message_timer = 120  # 2 seconds at 60fps
