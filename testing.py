@@ -395,7 +395,7 @@ maskButton = Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+1
 vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 # interventionButtonsArr = [lockdownButton = Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
 # maskButton = Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
-# vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
+# vaccine1Button = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 # ]
 
 sim_next= nextButton

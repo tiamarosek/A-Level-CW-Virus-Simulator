@@ -44,8 +44,8 @@ class Agent:
             if params_dict:
                 self.infection_probability = params_dict["infection_probability"]
                 self.death_rate = params_dict["death_rate"]
-                self.infection_length = params_dict["infection_duration"]
-                self.immunity_duration = params_dict["immunity_period"]
+                self.infection_length = params_dict["infection_duration"] * con.FRAMES_PER_DAY
+                self.immunity_duration = params_dict["immunity_period"] * con.FRAMES_PER_DAY
                 # print('loaded parameters')
                 # self.hospital_capacity = params_dict["hospital_capacity"]
                 # self.hospital_recovery_rate = params_dict["hospital_efficacy"] /100
@@ -54,8 +54,8 @@ class Agent:
                 # print("Loaded hospitalisation rate:", self.hospitalisation_rate)
 
         else:
-            self.infection_length = infection_length
-            self.immunity_duration = immunity_duration
+            self.infection_length = infection_length * con.FRAMES_PER_DAY
+            self.immunity_duration = immunity_duration * con.FRAMES_PER_DAY
             self.death_rate = death_rate
             self.infection_probability = infection_probability
         # self.hospitalisation_rate = hospitalisation_rate
@@ -255,6 +255,7 @@ class Agent:
 
         # ------immune----------
         elif self.state == "immune":
+            print(f"Agent {self.id} immune | timer={self.immunity_timer} | duration={self.immunity_duration}")
             self.speed = 1
             self.immunity_timer += 1
 
@@ -299,9 +300,9 @@ class Agent:
         # retrieve parameters from data base
         self.infection_probability = virus_data["infection_rate"]
         self.death_rate = virus_data["mortality_rate"]
-        self.immunity_timer = virus_data["immunity_duration"]
+        self.immunity_duration = virus_data["immunity_duration"] * con.FRAMES_PER_DAY
         self.immunity_rate = virus_data["immunity_rate"]
-        self.infection_length = virus_data["infection_timer"]
+        self.infection_length = virus_data["infection_timer"] * con.FRAMES_PER_DAY
 
         # print for debugging
         print(f"infection_rate={self.infection_probability}, "
@@ -341,6 +342,9 @@ class Agent:
     def getInitialInfected(self):
         return self.initial_infected
 
+    def getState(self):
+        return self.state
+
     # -----set methods-------------------:
 
     def set_id(self, id):
@@ -348,6 +352,9 @@ class Agent:
 
     def set_state(self, state):
         self.state = state
+        if state == 'immune':
+            self.immunity_timer = 0  # Reset the timer when becoming immune
+        print(f"Agent {self.id} set state to {state}")
 
     def set_compliant(self, compliant):
         self.compliant = compliant

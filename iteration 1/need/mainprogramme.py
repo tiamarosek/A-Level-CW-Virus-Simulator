@@ -1,3 +1,5 @@
+import random
+
 import pygame as pg
 import agentclass2 as agents
 #from pygame.draw_py import draw_line
@@ -37,7 +39,7 @@ current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
 results = [ ]
 #hospital_capacity =0
-FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
+#FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 # Load all virus data from database once
 virus_dict = load_viruses("VirusSimulatorDB.db")
 #mask_mandate_active = False
@@ -60,14 +62,14 @@ current_budget = initial_budget
 MASK_MANDATE_COST = 100000  # 100k per mandate
 
 # Vaccine constants
-VACCINE_TYPE1_NAME = "Quick Vaccine"
+VACCINE_TYPE1_NAME = "Quick Vaccine" #name of vaccine
 VACCINE_TYPE1_DESC = "Fast to produce, cheap, less effective" #description
 VACCINE_TYPE1_COST = 50000  # Cheaper
 VACCINE_TYPE1_PRODUCTION_TIME = 7  # Days to produce
 VACCINE_TYPE1_EFFECTIVENESS = 0.4  # 40% effective
 
-VACCINE_TYPE2_NAME = "Advanced Vaccine"
-VACCINE_TYPE2_DESC = "Slow to produce, expensive, highly effective"
+VACCINE_TYPE2_NAME = "Advanced Vaccine" #name of vaccine
+VACCINE_TYPE2_DESC = "Slow to produce, expensive, highly effective" #desctiption
 VACCINE_TYPE2_COST = 200000  # More expensive
 VACCINE_TYPE2_PRODUCTION_TIME = 21  # Days to produce
 VACCINE_TYPE2_EFFECTIVENESS = 0.65  # 65% effective
@@ -77,12 +79,13 @@ VACCINE_INACTIVE = 0
 VACCINE_PRODUCING = 1
 VACCINE_ACTIVE = 2
 vaccine_state = VACCINE_INACTIVE  # 0=inactive, 1=producing, 2=active
-vaccine_type_selected = None  # 1 or 2
-vaccine_production_start_day = 0
-vaccine_production_end_day = 0
-vaccine_effectiveness = 0
-vaccine_cost = 0
-showing_vaccine_selection = False  # Flag to show/hide vaccine selection popup
+vaccine_type_selected = 0  # 1 or 2
+#time lags
+vaccine_production_start_day = 0 #start of making
+vaccine_production_end_day = 0 #end of making
+vaccine_effectiveness = 0 #default effectiveness
+vaccine_cost = 0 #default cost
+
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -474,7 +477,9 @@ Slider(pos=(int(con.WIDTH * 0.02) +220,1100),
 ]
 lockdownButton = Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
 maskButton = Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
-vaccineButton = Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
+vaccine1Button = Button(" ", intervention_panel.x_pos + 120, intervention_panel.y_pos + 208, 25, 25, screen, con.BUTTON_COLOUR, con.tickbox_button_img, use_image=True)
+vaccine2Button = Button(" ", intervention_panel.x_pos + 120, intervention_panel.y_pos + 258, 25, 25, screen, con.BUTTON_COLOUR, con.tickbox_button_img, use_image=True)
+
 # interventionButtonsArr = [Button(" ", intervention_panel.x_pos+132,intervention_panel.y_pos+100,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
 #  Button(" ", intervention_panel.x_pos+170,intervention_panel.y_pos+158,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True),
 # Button(" ", intervention_panel.x_pos+120,intervention_panel.y_pos+208,25,25,screen,con.BUTTON_COLOUR,con.tickbox_button_img, use_image=True)
@@ -504,6 +509,95 @@ def draw_message():
 
         # Draw text
         screen.blit(text_surface, (text_x, text_y))
+
+def start_vaccine_production(vacc_type):
+    """produce a vaccine"""
+    global vaccine_state, vaccine_production_start_day, vaccine_production_end_day, vaccine_effectiveness, vaccine_cost
+    global  current_budget, message_text, message_timer, message_color
+    #ensure sufficient funds
+    if vacc_type == 1:
+        cost = VACCINE_TYPE1_COST
+        if current_budget < cost:
+            message_text = f"Insufficient budget for Quick Vaccine! Need £{cost - current_budget:,} more"
+            message_timer = 120
+            message_color = con.RED
+            return False
+    else:
+        cost = VACCINE_TYPE2_COST
+        if current_budget < cost:
+            message_text = f"Insufficient budget for Quick Vaccine! Need £{cost - current_budget:,} more"
+            message_timer = 120
+            message_color = con.RED
+            return False
+
+    current_budget -= cost #deduct cost from budget
+
+    # Set vaccine parameters based on type
+    if vacc_type == 1:
+        #vaccine_type_selected = 1
+        vaccine_effectiveness = VACCINE_TYPE1_EFFECTIVENESS
+        vaccine_cost = VACCINE_TYPE1_COST
+        production_days = VACCINE_TYPE1_PRODUCTION_TIME
+        vaccine_name = VACCINE_TYPE1_NAME
+    else:
+        #vaccine_type_selected = 2
+        vaccine_effectiveness = VACCINE_TYPE2_EFFECTIVENESS
+        vaccine_cost = VACCINE_TYPE2_COST
+        production_days = VACCINE_TYPE2_PRODUCTION_TIME
+        vaccine_name = VACCINE_TYPE2_NAME
+
+    vaccine_state = VACCINE_PRODUCING
+    vaccine_production_start_day = current_day
+    vaccine_production_end_day = current_day + production_days
+
+    message_text = (f"{vaccine_name} production started! "
+                    f"Will be ready in {production_days} days. "
+                    f"Cost: £{vaccine_cost:,} ")
+    message_timer = 180
+    message_color = con.GREEN
+
+    return True
+
+def update_vacc_status():
+    global vaccine_state, vaccine_type_selected, vaccine_effectiveness
+    global message_text, message_timer, message_color
+
+    if vaccine_state == VACCINE_PRODUCING and current_day >= vaccine_production_end_day:
+        vaccine_state = VACCINE_ACTIVE
+        vaccine_name = "Quick Vaccine" if vaccine_type_selected == 1 else "Advanced Vaccine"
+        message_text = f"{vaccine_name} is now available and active!"
+        message_timer = 180
+        message_color = con.GREEN
+        print(f"Vaccine active on day {current_day}")
+
+        # Apply vaccine to all agents
+        apply_vaccine_to_agents()
+
+    if vaccine_state == VACCINE_ACTIVE and current_day >= vaccine_production_end_day + 20:
+        vaccine_state = VACCINE_INACTIVE
+
+def apply_vaccine_to_agents():
+    """Apply the vaccine effect to all susceptible agents"""
+    global agentArr, vaccine_effectiveness
+
+    vaccinated_count = 0
+    for agent in agentArr:
+        if agent.getState() == 'susceptible':
+            # Random chance based on effectiveness
+            if random.random() < vaccine_effectiveness:
+                agent.set_state('immune')# Vaccinated agents become immune
+                if agent.getState() == 'immune':
+                    agent.immunity_timer =0
+                #agent.update_state()
+                vaccinated_count += 1
+
+    print(f"Vaccine applied: {vaccinated_count} agents vaccinated")
+
+    # Show message about vaccination
+    global message_text, message_timer, message_color
+    message_text = f"Vaccine deployed! {vaccinated_count} agents vaccinated."
+    message_timer = 120
+    message_color = con.GREEN
 
 def draw_simulation_screen():
 
@@ -568,7 +662,8 @@ def draw_simulation_screen():
     lockdownButton.draw()
     maskButton.draw()
 
-    vaccineButton.draw()
+    vaccine1Button.draw()
+    vaccine2Button.draw()
     sim_next.draw()
 
     for slider in SimulationPageSlidersArr:
@@ -595,6 +690,8 @@ def update_simulation():
 
     current_speed_mult = SimulationPageSlidersArr[0].get_value()
 
+    update_vacc_status()
+
     if not simulation_running:
         return
 
@@ -610,42 +707,13 @@ def update_simulation():
             agent.infect(other_agent, mask_mandate_active, MASK_EFFECTIVENESS)
             other_agent.infect(agent, mask_mandate_active, MASK_EFFECTIVENESS)
 
-    # if mask_mandate_active:
-    #     if MASK_COOLDOWN > 0:
-    #         MASK_COOLDOWN -= 1
-    #         print(f"cannot start mask mandate, wait {MASK_COOLDOWN} days")
-    #     else:
-    #         # Apply mask effect
-    #         for agent in agentArr:
-    #             agent.infection_probability *= 0.5  # reduce by 50%
-    #         print("Mask mandate active: infection probability reduced")
-    #         mask_mandate_active = False  # reset so it doesn’t apply again
-
-    # STEP 3: Calculate hospital capacity
-    #hospital_capacity_limit = int(len(agentArr) * hospital_capacity / 100)
-
-    # Get current hospitalised count
     state_counts = count_agent_states(agentArr)
-    #current_hospitalised = state_counts['hospitalised']
 
-   #  print(f"\n--- Day {current_day} ---")
-   # # print(f"Hospital capacity: {current_hospitalised}/{hospital_capacity_limit}")
-   #  print(f"Total infected: {state_counts['infected']}")
-
-    # STEP 4: Check for agents that need hospitalisation
-    #newly_hospitalised = 0
-
-    # Make a list of agents to check (to avoid modifying during iteration)
-
-
-    # STEP 5: Update all agent states (this handles recovery, death, etc.)
     for agent in agentArr:
         agent.update_state()
 
     # STEP 6: Update the day
     update_day()
-
-
 
 
 
@@ -866,7 +934,7 @@ def save_current_timestep():
 
 
 def update_day():
-    global current_day, day_timer, FRAMES_PER_DAY, mask_mandate_start_day, mask_mandate_active, last_mask_day
+    global current_day, day_timer, mask_mandate_start_day, mask_mandate_active, last_mask_day
     global message_text, message_timer, message_color
     if simulation_running:
         #print(f"\n--- Day {current_day} ---")
@@ -875,7 +943,7 @@ def update_day():
         day_timer += 1 * current_speed_mult
 
         # Check if we've accumulated enough for a new day
-        if day_timer >= FRAMES_PER_DAY:
+        if day_timer >= con.FRAMES_PER_DAY:
             current_day += 1
             day_timer = 0
 
@@ -1031,7 +1099,8 @@ while running:
                 previous_page = current_page  # store page before pause
                 lockdownButton.enabled = simulation_running
                 maskButton.enabled = simulation_running
-                vaccineButton.enabled = simulation_running
+                vaccine1Button.enabled = simulation_running
+                vaccine2Button.enabled = simulation_running
                 if run_simulation_button.check_click(event):
 
                     if not simulation_running:
@@ -1101,7 +1170,8 @@ while running:
 
                         lockdownButton.enabled = simulation_running
                         maskButton.enabled = simulation_running
-                        vaccineButton.enabled = simulation_running
+                        vaccine1Button.enabled = simulation_running
+                        vaccine2Button.enabled = simulation_running
 
                         if simulation_running:
                             print('RUNNING SIMULATION')
@@ -1115,9 +1185,10 @@ while running:
                     else:
                         current_page = 'pause_page'
                         print('SIMULATION pause')
-
+                #--------------------------lockdown-------------------------
                 if lockdownButton.check_click(event):
                     print('imposing lockdown')
+                #----------------------masks------------------------------------
                 if maskButton.check_click(event):
                     if not mask_mandate_active:
                         if current_day - last_mask_day >=MASK_COOLDOWN: #ensure not spamming intervention
@@ -1156,9 +1227,49 @@ while running:
                         message_text = "Mask already active!"
                         message_timer = 45  # 0.75 seconds
                         message_color = con.RED
+#--------------------------vaccine----------------------------------------------------------
 
-                if vaccineButton.check_click(event):
-                    print('creating vaccines')
+                if vaccine1Button.check_click(event):
+                    if vaccine_state == VACCINE_INACTIVE:
+                        if current_budget >=VACCINE_TYPE1_COST:
+                            vaccine_type_selected = 1
+                            start_vaccine_production(vaccine_type_selected) #produce selected virus
+                            message_text = "Quick Vaccine selected"
+                            message_timer = 90
+                            message_color = con.GREEN
+                            print('creating vaccine1')
+                        else:
+                            message_text = f"Insufficient budget! Need £{VACCINE_TYPE1_COST - current_budget:,} more"
+                    elif vaccine_state == VACCINE_PRODUCING:
+                        message_text = "Cannot change vaccine type once production has started"
+                        message_timer = 90
+                        message_color = con.RED
+
+                    elif vaccine_state == VACCINE_ACTIVE:
+                        message_text =" vaccine is already active!"
+                        message_timer = 60
+                        message_color = con.RED
+
+                if vaccine2Button.check_click(event):
+                    if current_budget >=VACCINE_TYPE2_COST:
+                        if vaccine_state == VACCINE_INACTIVE:
+                            vaccine_type_selected = 2
+                            start_vaccine_production(vaccine_type_selected)  # produce selected virus
+                            message_text = "Advanced Vaccine selected"
+                            message_timer = 90
+                            message_color = con.GREEN
+                            print('creating vaccine2')
+                        else:
+                            message_text = f"Insufficient budget! Need £{VACCINE_TYPE2_COST - current_budget:,} more"
+                    elif vaccine_state == VACCINE_PRODUCING:
+                        message_text = "Cannot change vaccine type once production has started"
+                        message_timer = 90
+                        message_color = con.RED
+                    elif vaccine_state == VACCINE_ACTIVE:
+                        message_text =" vaccine is already active!"
+                        message_timer = 60
+                        message_color = con.RED
+
                 if sim_next.check_click(event) and not simulation_running:
                     if current_simulation_name:
                         current_simulation_id = get_simulation_id_by_name(current_simulation_name)

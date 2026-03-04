@@ -34,5 +34,6 @@ title_x =150
 title_y =50
 pause_play_button_img =  pg.image.load("pauseplaybutton.png")
 tickbox_button_img = pg.image.load("tickbutton.png")
+FRAMES_PER_DAY = 60
 
 
