@@ -13,6 +13,7 @@ from databasetest import save_simulation, load_simulation_params, get_simulation
 #from databasetest import load_simulation_params
 #from databasetest import get_simulation_id_by_name, save_timestep_data, get_simulation_results
 #from keycode import draw_key
+from zones import draw_zones
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -617,6 +618,7 @@ def draw_simulation_screen():
 
     pg.draw.rect(screen,con.WHITE,simulation_area,)
     pg.draw.rect(screen, con.BLACK, simulation_area, width=3)
+    draw_zones(screen,simulation_area.left, simulation_area.right, simulation_area.top, simulation_area.bottom)
     day_banner.text=(f"Day: {current_day}")
     day_banner.draw()
     key_panel.draw()
@@ -706,7 +708,7 @@ def update_simulation():
     for agent in agentArr:
         agent.move(simulation_area.left, simulation_area.top,
                    simulation_area.right, simulation_area.bottom,
-                   current_speed_mult)
+                   current_speed_mult, True)
 
     # STEP 2: Infection logic
     for i, agent in enumerate(agentArr):

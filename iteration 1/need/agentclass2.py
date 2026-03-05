@@ -3,6 +3,7 @@ import math
 import constants as con
 import pygame as pg
 from databasetest import load_agent_params
+from zones import get_zone_lefts, get_zone_width
 
 
 # screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
@@ -81,14 +82,17 @@ class Agent:
         # self.hospital_timer = hospital_timer
 
         self.historic = historic
+        self.zone = None
+        self.zone_left = None
+        self.zone_right = None
         # self.hospitalisation_rate = hospitalisation_rate
         # self.hospitalisation_duration = hospitalisation_duration
 
     # self.sim_name = sim_name
     # -------------------- METHODS --------------------
 
-    def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult):
-        """Random movement unless dead."""
+    def move(self, sim_left: int, sim_top: int, sim_right: int, sim_bottom: int, speed_mult, lockdown_active):
+        """Random movement unless dead. or lockdown"""
         if self.state == "dead":
             return
 
@@ -105,31 +109,21 @@ class Agent:
         self.x += self.vx
         self.y += self.vy
 
-        # Keep agent within simulation space
-        # self.x = max(0, min(width, self.x))
-        # self.y = max(0, min(height, self.y))
+        actual_speed = self.speed
 
         # -------boundary handling --------
-        #
-        # #left wall
-        # if self.x - self.radius < 0:
-        #     self.x = self.radius
-        #     self.vx *= -1  # reflect horizontally
-        #
-        #     # Right wall
-        # elif self.x + self.radius > width:
-        #     self.x = width - self.radius
-        #     self.vx *= -1
-        #
-        #     # Top wall
-        # if self.y - self.radius < 0:
-        #     self.y = self.radius
-        #     self.vy *= -1  # reflect vertically
-        #
-        #     # Bottom wall
-        # elif self.y + self.radius > height:
-        #     self.y = height - self.radius
-        #     self.vy *= -1
+        if lockdown_active and self.zone_left is not None:
+            #slow speed
+            actual_speed *= 0.3
+            self.vx = (self.vx / mag) * actual_speed * speed_mult
+            self.vy = (self.vy / mag) * actual_speed * speed_mult
+            #restrict movement within zone
+            if self.x - self.radius <self.zone_left: #check if out of zone
+                self.x = self.zone_left + self.radius #put into zone
+                self.vx *= -1 #bounce at boundary
+            elif self.x + self.radius > self.zone_right: #check if out of zone
+                self.x = self.zone_right - self.radius #put into zone
+                self.vx *= -1 #bounca ar boundary
 
         # left boundary
         if self.x - self.radius < sim_left:
@@ -167,6 +161,20 @@ class Agent:
     #                 return need
     #     return False
 
+    def assign_zone(self, zone_lefts, zone_width):
+        """assign agent zone based on x pos"""
+        zone_lefts = get_zone_lefts()
+        zone_width = get_zone_width()
+
+
+        for i, left in enumerate(zone_lefts):
+            right = left + get_zone_width()
+            if left<=self.x<right:
+                self.zone_index = i
+                self.zone_left = left
+                self.zone_right = right
+                break
+
     def update_state(self):
         """update infection timer, handle recovery"""
         # ------infected------------
@@ -178,25 +186,6 @@ class Agent:
             self.infection_timer += 1
             self.speed = 0.5  # change all stay slow
 
-            # # Check if agent should be hospitalised':
-            # if self.infection_timer == 1:
-            #     if random.random() < self.hospitalisation_rate:
-            #         if current_hospitalised < self.hospital_capacity:
-            #             self.state = "hospitalised"
-            #             self.hospital_timer = 0
-            #             self.speed = 0
-            #             print(f"Agent {self.id} hospitalised")
-            #             return
-            #
-            #
-            #
-            #         self.state = "hospitalised"
-            #         self.hospital_timer = 0
-            #         self.speed = 0  # Hospitalised agents don't move
-            #         print(f"Agent {self.id} hospitalised")  # Debug
-            #         #return
-
-            # recover after fixed period
             if self.infection_timer > self.infection_length:
                 if random.random() < self.death_rate:
                     self.state = "dead"
@@ -210,48 +199,6 @@ class Agent:
                 return
 
 
-        # ------ HOSPITALISED ------------
-        # elif self.state == "hospitalised":
-        #     self.hospital_timer += 1
-        #     self.speed = 0  # Hospitalised agents don't move
-        #
-        #     print(f"🏥 Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
-        #
-        #     # # Check if they recover in hospital
-        #     # if random.random() < self.hospital_recovery_rate:
-        #     #     self.state = "immune"
-        #     #     self.speed = 1
-        #     #     self.immunity_timer = 0
-        #     #     print(f"Agent {self.id} recovered in hospital")  # Debug
-        #     #     return
-        #
-        #     print(f"Agent {self.id} in hospital: day {self.hospital_timer} of {self.hospitalisation_duration}")
-        #     # Check if they die in hospital
-        #     if self.hospital_timer >= self.hospitalisation_duration:
-        #         if random.random() < self.hospital_recovery_rate:
-        #             self.state = "immune"
-        #             self.immunity_timer = 0
-        #             self.speed = 1
-        #             print(f"Agent {self.id} recovered in hospital")  # Debug
-        #             return
-        #         else:
-        #             self.state = "dead"
-        #             self.speed = 0
-        #             print(f"Agent {self.id} dead in hospital")  # Debug
-        #             return
-
-        # return
-
-        # # Maximum hospital stay
-        # if self.hospital_timer > self.hospitalisation_duration:
-        #     # After max stay, they either recover or die
-        #     if random.random() < self.hospital_recovery_rate:  #chance of recovery after max stay
-        #         self.state = "immune"
-        #         self.speed = 1
-        #     else:
-        #         self.state = "dead"
-        #         self.speed = 0
-        #         return
 
         # ------immune----------
         elif self.state == "immune":
@@ -410,6 +357,9 @@ def initialise_population(
 
     populationArr = []
 
+    #calculate zones
+
+
     for i in range(population_size):  # iterate through populationArr
         #  assign Random initial position to each agent
         x = random.uniform(x_min, x_max)
@@ -430,5 +380,8 @@ def initialise_population(
     for agent in infected_agents:
         agent.state = "infected"
         agent.infection_timer = 0
+
+    for agent in populationArr:
+        agent.assign_zone(get_zone_lefts(),get_zone_width())
 
     return populationArr
