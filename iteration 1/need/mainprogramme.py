@@ -90,6 +90,9 @@ vaccine_cost = 0 #default cost
 vaccine_start_day = 0
 vaccine_end_day = 0
 
+#lockdown
+lockdown_active = False
+
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -618,7 +621,8 @@ def draw_simulation_screen():
 
     pg.draw.rect(screen,con.WHITE,simulation_area,)
     pg.draw.rect(screen, con.BLACK, simulation_area, width=3)
-    draw_zones(screen,simulation_area.left, simulation_area.right, simulation_area.top, simulation_area.bottom)
+    if lockdown_active:
+        draw_zones(screen,simulation_area.left, simulation_area.right, simulation_area.top, simulation_area.bottom)
     day_banner.text=(f"Day: {current_day}")
     day_banner.draw()
     key_panel.draw()
@@ -708,7 +712,7 @@ def update_simulation():
     for agent in agentArr:
         agent.move(simulation_area.left, simulation_area.top,
                    simulation_area.right, simulation_area.bottom,
-                   current_speed_mult, True)
+                   current_speed_mult, lockdown_active)
 
     # STEP 2: Infection logic
     for i, agent in enumerate(agentArr):
@@ -1196,6 +1200,9 @@ while running:
                         print('SIMULATION pause')
                 #--------------------------lockdown-------------------------
                 if lockdownButton.check_click(event):
+                    lockdown_active = not lockdown_active
+                    for agent in agentArr:
+                        agent.assign_zone
                     print('imposing lockdown')
                 #----------------------masks------------------------------------
                 if maskButton.check_click(event):

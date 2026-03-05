@@ -106,17 +106,36 @@ class Agent:
             self.vx = (self.vx / mag) * self.speed * speed_mult
             self.vy = (self.vy / mag) * self.speed * speed_mult
 
+        actual_speed = self.speed
+        if lockdown_active and self.zone_left is not None:
+            # slow speed
+            actual_speed *= 0.3
+
+        # apply speed multiplier
+        self.vx *= actual_speed / self.speed * speed_mult
+        self.vy *= actual_speed / self.speed * speed_mult
+
+        #move agent
         self.x += self.vx
         self.y += self.vy
 
         actual_speed = self.speed
+        if lockdown_active and self.zone_left is not None:
+            #slow speed
+            actual_speed *= 0.3
+            self.x = max(self.zone_left + self.radius, min(self.x, self.zone_right - self.radius))
+            #.y = max(self.sim_top + self.radius, min(self.y, self.zone_bottom - self.radius))
+
+        # make sure all four exist
+        if not all([self.zone_left, self.zone_right]):
+            print(f"Agent {self.id} missing zone info!")
 
         # -------boundary handling --------
         if lockdown_active and self.zone_left is not None:
             #slow speed
-            actual_speed *= 0.3
-            self.vx = (self.vx / mag) * actual_speed * speed_mult
-            self.vy = (self.vy / mag) * actual_speed * speed_mult
+            #actual_speed *= 0.3
+            #self.vx = (self.vx / mag) * actual_speed * speed_mult
+            #self.vy = (self.vy / mag) * actual_speed * speed_mult
             #restrict movement within zone
             if self.x - self.radius <self.zone_left: #check if out of zone
                 self.x = self.zone_left + self.radius #put into zone
@@ -125,22 +144,23 @@ class Agent:
                 self.x = self.zone_right - self.radius #put into zone
                 self.vx *= -1 #bounca ar boundary
 
-        # left boundary
-        if self.x - self.radius < sim_left:
-            self.x = sim_left + self.radius
-            self.vx *= -1
-        # right boundary
-        elif self.x + self.radius > sim_right:
-            self.x = sim_right - self.radius
-            self.vx *= -1
-        # top boundary
-        if self.y - self.radius < sim_top:
-            self.y = sim_top + self.radius
-            self.vy *= -1
-        # bottom boundary
-        elif self.y + self.radius > sim_bottom:
-            self.y = sim_bottom - self.radius
-            self.vy *= -1
+        else:
+            # left boundary
+            if self.x - self.radius < sim_left:
+                self.x = sim_left + self.radius
+                self.vx *= -1
+            # right boundary
+            elif self.x + self.radius > sim_right:
+                self.x = sim_right - self.radius
+                self.vx *= -1
+            # top boundary
+            if self.y - self.radius < sim_top:
+                self.y = sim_top + self.radius
+                self.vy *= -1
+            # bottom boundary
+            elif self.y + self.radius > sim_bottom:
+                self.y = sim_bottom - self.radius
+                self.vy *= -1
 
     # #agents can only request the hospital
     # def needs_hospital(self,current_day):
@@ -161,14 +181,14 @@ class Agent:
     #                 return need
     #     return False
 
-    def assign_zone(self, zone_lefts, zone_width):
+    def assign_zone(self):
         """assign agent zone based on x pos"""
         zone_lefts = get_zone_lefts()
         zone_width = get_zone_width()
 
 
         for i, left in enumerate(zone_lefts):
-            right = left + get_zone_width()
+            right = left + zone_width
             if left<=self.x<right:
                 self.zone_index = i
                 self.zone_left = left
@@ -382,6 +402,6 @@ def initialise_population(
         agent.infection_timer = 0
 
     for agent in populationArr:
-        agent.assign_zone(get_zone_lefts(),get_zone_width())
+        agent.assign_zone()
 
     return populationArr
