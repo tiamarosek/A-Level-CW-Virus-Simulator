@@ -67,7 +67,7 @@ class Agent:
         # self.compliant = compliant#is agent compliant?
         self.x = x  # xpos of agent
         self.y = y  # ypos of agent
-        self.infection_timer = infection_timer  # track time since infection
+        self.infection_timer = 0  # track time since infection
         self.speed = speed  # speed of agent
         self.infection_radius = infection_radius  # infection proximity range
         self.radius = 4  # radius of agent
@@ -206,7 +206,7 @@ class Agent:
                     self.state = 'immune'
                     self.immunity_timer = 0
                     self.speed = 1
-                    print(f"Agent {self.id} became immune after {self.infection_timer} days")
+                    print(f"Agent {self.id} became immune after {self.infection_timer // con.FRAMES_PER_DAY} days")
                 return
 
 
@@ -255,7 +255,7 @@ class Agent:
 
         # ------immune----------
         elif self.state == "immune":
-            print(f"Agent {self.id} immune | timer={self.immunity_timer} | duration={self.immunity_duration}")
+            #print(f"Agent {self.id} immune | timer={self.immunity_timer} | duration={self.immunity_duration}")
             self.speed = 1
             self.immunity_timer += 1
 

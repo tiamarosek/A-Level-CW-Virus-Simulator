@@ -85,6 +85,9 @@ vaccine_production_start_day = 0 #start of making
 vaccine_production_end_day = 0 #end of making
 vaccine_effectiveness = 0 #default effectiveness
 vaccine_cost = 0 #default cost
+#db storage
+vaccine_start_day = 0
+vaccine_end_day = 0
 
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
@@ -534,13 +537,13 @@ def start_vaccine_production(vacc_type):
 
     # Set vaccine parameters based on type
     if vacc_type == 1:
-        #vaccine_type_selected = 1
+        vaccine_type_selected = 1
         vaccine_effectiveness = VACCINE_TYPE1_EFFECTIVENESS
         vaccine_cost = VACCINE_TYPE1_COST
         production_days = VACCINE_TYPE1_PRODUCTION_TIME
         vaccine_name = VACCINE_TYPE1_NAME
     else:
-        #vaccine_type_selected = 2
+        vaccine_type_selected = 2
         vaccine_effectiveness = VACCINE_TYPE2_EFFECTIVENESS
         vaccine_cost = VACCINE_TYPE2_COST
         production_days = VACCINE_TYPE2_PRODUCTION_TIME
@@ -569,9 +572,12 @@ def update_vacc_status():
         message_timer = 180
         message_color = con.GREEN
         print(f"Vaccine active on day {current_day}")
+        print("Vaccine active. Type:", vaccine_type_selected)
+        print("Effectiveness:", vaccine_effectiveness)
 
         # Apply vaccine to all agents
         apply_vaccine_to_agents()
+        print(f'vacc applied on day {current_day}')
 
     if vaccine_state == VACCINE_ACTIVE and current_day >= vaccine_production_end_day + 20:
         vaccine_state = VACCINE_INACTIVE
@@ -586,6 +592,7 @@ def apply_vaccine_to_agents():
             # Random chance based on effectiveness
             if random.random() < vaccine_effectiveness:
                 agent.set_state('immune')# Vaccinated agents become immune
+                print('vacc applied')
                 if agent.getState() == 'immune':
                     agent.immunity_timer =0
                 #agent.update_state()
@@ -1238,6 +1245,8 @@ while running:
                             message_timer = 90
                             message_color = con.GREEN
                             print('creating vaccine1')
+                            save_intervention(current_simulation_id, 'v1', current_day+VACCINE_TYPE1_PRODUCTION_TIME,
+                                              current_day+VACCINE_TYPE1_PRODUCTION_TIME+20)  # save to db
                         else:
                             message_text = f"Insufficient budget! Need £{VACCINE_TYPE1_COST - current_budget:,} more"
                     elif vaccine_state == VACCINE_PRODUCING:
@@ -1259,6 +1268,8 @@ while running:
                             message_timer = 90
                             message_color = con.GREEN
                             print('creating vaccine2')
+                            save_intervention(current_simulation_id, 'v2', current_day + VACCINE_TYPE2_PRODUCTION_TIME,
+                                              current_day + VACCINE_TYPE2_PRODUCTION_TIME + 20)
                         else:
                             message_text = f"Insufficient budget! Need £{VACCINE_TYPE2_COST - current_budget:,} more"
                     elif vaccine_state == VACCINE_PRODUCING:
