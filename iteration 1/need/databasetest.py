@@ -261,3 +261,4 @@ def save_intervention(simulation_id, intervention_type, start, end):
         conn.rollback() # undo all changes made if error
     finally:
         conn.close() #close db no matter outcome
+
