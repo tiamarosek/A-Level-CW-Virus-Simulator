@@ -60,6 +60,7 @@ def save_simulation(simulation_name_input,customSlidersArr):
         int(customSlidersArr[6].get_value()),  # infection_period
       #  int(customSlidersArr[8].get_value()),  #hospital stay
       #  int(customSlidersArr[9].get_value()),  #hospital efficacy
+        float(customSlidersArr[7].get_value()), #compliance rate
     ]
 
     population_size = slider_values[0]
@@ -81,10 +82,11 @@ def save_simulation(simulation_name_input,customSlidersArr):
                 death_rate,
                 budget,
                 immunity_period,
-                infection_period
+                infection_period,
+                compliance_rate
                
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (simulation_name_input, *slider_values))
 
         conn.commit() #commit to save changes
@@ -144,6 +146,7 @@ def load_simulation_params(sim_name):
         "population_size": row[2],
         "initial_infected": row[3],
         "budget": row[6],
+        "compliance_rate": row[9],
 
     }
 

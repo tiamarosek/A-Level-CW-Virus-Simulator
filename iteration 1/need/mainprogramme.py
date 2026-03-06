@@ -13,7 +13,7 @@ from databasetest import save_simulation, load_simulation_params, get_simulation
 #from databasetest import load_simulation_params
 #from databasetest import get_simulation_id_by_name, save_timestep_data, get_simulation_results
 #from keycode import draw_key
-from zones import draw_zones
+from zones import draw_zones,initialise_zones
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -39,6 +39,7 @@ sim_duration = 0
 current_simulation_name = None
 current_simulation_id= None #stores id of current simulation
 results = [ ]
+compliance_rate = 0.0
 #hospital_capacity =0
 #FRAMES_PER_DAY = 60  # Base frames for one day at normal speed
 # Load all virus data from database once
@@ -92,7 +93,8 @@ vaccine_end_day = 0
 
 #lockdown
 lockdown_active = False
-
+lockdown_start_day = None
+lockdown_end_day = None
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -350,11 +352,13 @@ Slider((sliders_x, sliders_y+260), (500, 20), 0.01, 0, 1,'Death Rate'),
 Slider((sliders_x, sliders_y+335), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
 Slider((sliders_x, sliders_y+560), (500, 20), 10, 1, 100000,'Immunity Period (Days)',True),
 Slider((sliders_x, sliders_y+635), (500, 20), 10, 3, 100000,'Infection Period (Days)',True),
+Slider((sliders_x, sliders_y+410), (500, 20), 0.75, 0, 1,'Compliance Rate')
         ]
 #array of sliders for historic page
 historicSlidersArr = [Slider((sliders_x-650, sliders_y+30), (500, 20), 50, 0, 200 ,'Population Size', True),
 Slider((sliders_x-650, sliders_y+105), (500, 20), 3, 1, 170,'Initial Number of Infected Agents',True),
 Slider((sliders_x-650, sliders_y+330), (500, 20), 150000000, 0, 1000000000000,'Budget',True),
+Slider((sliders_x-650, sliders_y+185), (500, 20), 0.75, 0, 1,'Compliance Rate')
 ]
 #array of buttons for historic page
 historicButtonsArr = [
@@ -396,7 +400,7 @@ txt="DAY: 0",
 )
 
 key_panel = Button(
-txt="KEY",
+txt=" ",
     x_pos=int(con.WIDTH * 0.02),
     y_pos=con.Y_center - int(con.HEIGHT * 0.43) // 2 - int(con.HEIGHT * 0.08),
     pWidth=int(con.WIDTH * 0.17),
@@ -592,7 +596,7 @@ def apply_vaccine_to_agents():
 
     vaccinated_count = 0
     for agent in agentArr:
-        if agent.getState() == 'susceptible':
+        if agent.getState() == 'susceptible' and agent.compliant == True:
             # Random chance based on effectiveness
             if random.random() < vaccine_effectiveness:
                 agent.set_state('immune')# Vaccinated agents become immune
@@ -623,6 +627,7 @@ def draw_simulation_screen():
     pg.draw.rect(screen, con.BLACK, simulation_area, width=3)
     if lockdown_active:
         draw_zones(screen,simulation_area.left, simulation_area.right, simulation_area.top, simulation_area.bottom)
+        #print(f' sim {simulation_area.left}, {simulation_area.right}')
     day_banner.text=(f"Day: {current_day}")
     day_banner.draw()
     key_panel.draw()
@@ -654,6 +659,9 @@ def draw_simulation_screen():
     cost_text = f"Mandate cost: £{MASK_MANDATE_COST:,}"
     cost_surface = budget_font.render(cost_text, True, con.WHITE)
     screen.blit(cost_surface, (budget_x, budget_y + 25))
+    lockdown_cost_text = f"Lockdown base cost: £{con.BASE_LOCKDOWN_COST:,}"
+    cost_surface = budget_font.render(lockdown_cost_text, True, con.PURPLE)
+    screen.blit(cost_surface, (budget_x, budget_y + 50))
     run_simulation_button.draw()
     intervention_panel.draw()
 
@@ -845,28 +853,28 @@ def draw_dashboard_page():
             title_text = title_font.render(f"Results for: {current_simulation_name}", True, con.WHITE)
             screen.blit(title_text, (50, 50))
 
-        # Display summary statistics
-        if results:
-            final_day = results[-1][0]
-            final_infected = results[-1][1]
-            final_deaths = results[-1][3]
-            final_recovered = results[-1][4]
-            total_days = current_day
-
-
-            stats_text = [
-                f"Total Days: {total_days}",
-                f"Final Infected: {final_infected}",
-                f"Total Deaths: {final_deaths}",
-                f"Total Recovered: {final_recovered}"
-
-            ]
-
-            y_pos = 150
-            for text in stats_text:
-                text_surface = con.STATS_FONT.render(text, True, con.WHITE)
-                screen.blit(text_surface, (50, y_pos))
-                y_pos += 40
+        # # Display summary statistics
+        # if results:
+        #     final_day = results[-1][0]
+        #     final_infected = results[-1][1]
+        #     final_deaths = results[-1][3]
+        #     final_recovered = results[-1][4]
+        #     total_days = current_day
+        #
+        #
+        #     stats_text = [
+        #         f"Total Days: {total_days}",
+        #         f"Final Infected: {final_infected}",
+        #         f"Total Deaths: {final_deaths}",
+        #         f"Total Recovered: {final_recovered}"
+        #
+        #     ]
+        #
+        #     y_pos = 150
+        #     for text in stats_text:
+        #         text_surface = con.STATS_FONT.render(text, True, con.WHITE)
+        #         screen.blit(text_surface, (50, y_pos))
+        #         y_pos += 40
 
 
 #---------------------UI elements for dashboard ------------
@@ -910,6 +918,35 @@ def count_agent_states(agentArr):
         'recovered': counts['immune']
     }
 
+def draw_key(screen):
+    population = len(agentArr)
+    counts = count_agent_states(agentArr)
+
+    susceptible = (
+            population
+            - counts['infected']
+            - counts['recovered']
+            - counts['deaths']
+    )
+
+    key = [
+        ("Susceptible", con.BLUE, susceptible),
+        ("Infected", con.RED, counts['infected']),
+        ("Immune", con.GREEN, counts['recovered']),
+        ("Deaths", con.BLACK, counts['deaths'])
+     ]
+    font = con.FONT_MEDIUM
+
+    for i, (state, colour, value) in enumerate(key):
+
+            y_pos = key_panel.y_pos + i * 30
+
+            # draw circle
+            pg.draw.circle(screen, colour, (key_panel.x_pos + 10, y_pos+15), 6)
+
+            # draw text
+            text = font.render(f"{state}: {value}", True, colour)
+            screen.blit(text, (key_panel.x_pos + 25, y_pos))
 
 def save_current_timestep():
     """save current timestep to DB"""
@@ -949,6 +986,7 @@ def save_current_timestep():
 def update_day():
     global current_day, day_timer, mask_mandate_start_day, mask_mandate_active, last_mask_day
     global message_text, message_timer, message_color
+    global current_budget, lockdown_active
     if simulation_running:
         #print(f"\n--- Day {current_day} ---")
         #print(f"Total infected: {state_counts['infected']}")
@@ -971,6 +1009,15 @@ def update_day():
                     message_timer = 120
                     message_color = con.GREEN
 
+            if lockdown_active:
+                counts = count_agent_states(agentArr)
+
+                infected = counts['infected']
+                #calculate lockdown cost based on no of infected agents
+                lockdown_cost = con.BASE_LOCKDOWN_COST + (infected * con.COST_PER_INFECTED)
+
+                current_budget -= lockdown_cost
+
             # Save data for this timestep
             save_current_timestep()
 
@@ -978,6 +1025,36 @@ def update_day():
             if current_day % 10 == 0:
                 print(f"Day {current_day} @ {current_speed_mult}x speed")
 
+
+def handle_active_interventions_on_exit():
+    #global to get current states and start days
+    global lockdown_active, lockdown_start_day, mask_mandate_active, mask_mandate_start_day, vaccine_state, vaccine_start_day, vaccine_type_selected
+    global current_simulation_id
+
+    #retrieve simulation id
+    current_simulation_id = get_simulation_id_by_name(current_simulation_name)
+
+    if lockdown_active: #check if active lockdown
+        #save lockdown to db, end on current day
+        save_intervention(current_simulation_id, 'l',lockdown_start_day, current_day)
+        #no longer active
+        lockdown_active = False
+
+    if mask_mandate_active:
+        # save masks to db, end on current day
+        save_intervention(current_simulation_id, 'm',mask_mandate_start_day, current_day)
+        # no longer active
+        mask_mandate_active = False
+
+    if vaccine_state == 2:
+        if vaccine_type_selected == 1:
+        # save vaccine to db, end on current day
+            save_intervention(current_simulation_id, 'v1',vaccine_start_day, current_day)
+        else:
+            # save vaccine to db, end on current day
+            save_intervention(current_simulation_id, 'v2', vaccine_start_day, current_day)
+        # no longer active
+        vaccine_state = 0
 
 
 while running:
@@ -1037,10 +1114,11 @@ while running:
                                     initial_infected = sim_params['initial_infected']
                                     initial_budget = sim_params['budget']
                                     current_budget = initial_budget
+                                    compliance_rate = sim_params['compliance_rate']
                                     historic_virus = 0 #reset flag
 
 
-                                    print(f"Loaded: population={population_size}, initial_infected={initial_infected}")
+                                    print(f"Loaded: population={population_size}, initial_infected={initial_infected}, Compliance {compliance_rate}")
                                     current_page = 'simulation_page'
                                 else:
                                     print(f"Simulation '{loaded_sim_name}' not found in database!")
@@ -1071,6 +1149,7 @@ while running:
                     initial_infected = historicSlidersArr[1].get_value()
                     # SET BUDGET FROM HISTORIC SLIDER
                     current_budget = historicSlidersArr[2].get_value()  # Budget slider at index 2
+                    compliance_rate = historicSlidersArr[3].get_value()
                     initial_budget = current_budget
                     current_page = 'simulation_page'
                 elif backButton.check_click(event):
@@ -1104,6 +1183,7 @@ while running:
                         initial_infected = customSlidersArr[1].get_value()
                         # SET BUDGET FROM CUSTOM SLIDER
                         current_budget = customSlidersArr[4].get_value()  # Budget slider at index 4
+                        compliance_rate = customSlidersArr[7].get_value()
                         initial_budget = current_budget
                         current_page = 'simulation_page'
             # ---------------- SIMULATION PAGE ----------------
@@ -1128,11 +1208,12 @@ while running:
                             # then initialise agents
                             if sim_name:  # LOADING A SAVED SIMULATION
                                 print(f'LOADING SAVED SIMULATION: {sim_name}')
-                                print(f'Population: {population_size}, Initial infected: {initial_infected}')
+                                print(f'Population: {population_size}, Initial infected: {initial_infected}, Compliance: {compliance_rate}')
 
                                 agentArr = agents.initialise_population(
                                     population_size,
                                     initial_infected,
+                                    compliance_rate,
                                     x_min=simulation_area.left,
                                     y_min=simulation_area.top,
                                     x_max=simulation_area.right,
@@ -1145,6 +1226,7 @@ while running:
                                 agentArr = agents.initialise_population(
                                     population_size,
                                     initial_infected,
+                                    compliance_rate,
                                     x_min=simulation_area.left,
                                     y_min=simulation_area.top,
                                     x_max=simulation_area.right,
@@ -1155,7 +1237,7 @@ while running:
                                 if historic_virus == 1:
                                     virus_name = 'COVID-19'
                                 elif historic_virus == 2:
-                                    virus_name = 'EBOLA'
+                                    virus_name = 'Ebola'
                                 elif historic_virus == 3:
                                     virus_name = 'HIV'
 
@@ -1168,6 +1250,7 @@ while running:
                                 agentArr = agents.initialise_population(
                                     population_size,
                                     initial_infected,
+                                    compliance_rate,
                                     x_min=simulation_area.left,
                                     y_min=simulation_area.top,
                                     x_max=simulation_area.right,
@@ -1200,11 +1283,35 @@ while running:
                         print('SIMULATION pause')
                 #--------------------------lockdown-------------------------
                 if lockdownButton.check_click(event):
-                    lockdown_active = not lockdown_active
-                    for agent in agentArr:
-                        agent.assign_zone
-                    print('imposing lockdown')
-                #----------------------masks------------------------------------
+                    if not lockdown_active:
+                        if current_budget >= con.BASE_LOCKDOWN_COST:
+                            lockdown_active = True
+                            lockdown_start_day = current_day
+                            message_text = (f"Lockdown started on day {current_day}, "
+                                            f"Cost: £{con.BASE_LOCKDOWN_COST:,} | Budget left: £{current_budget:,}")
+                            message_timer = 120  # 2 seconds at 60fps
+                            message_color = con.GREEN
+                            # for agent in agentArr:
+                            #     agent.assign_zone()
+                            print('imposing lockdown')
+                        else:
+                            # Insufficient budget message
+                            message_text = f"Insufficient budget! Need £{con.BASE_LOCKDOWN_COST - current_budget:,} more"
+                            message_timer = 120
+                            message_color = con.RED
+                            print(f'Cannot start lockdown: insufficient budget (£{current_budget:,} remaining)')
+                    else:
+                        lockdown_active = False
+                        lockdown_end_day = current_day
+
+                        message_text = f"Lockdown ended on day {current_day}"
+                        message_color = con.GREEN
+                        message_timer = 120
+                        if current_simulation_name:
+                            print('save lockdown to db')
+                            current_simulation_id = get_simulation_id_by_name(current_simulation_name)  # get id
+                            save_intervention(current_simulation_id, 'l', lockdown_start_day, lockdown_end_day)  # save to db
+                    #----------------------masks------------------------------------
                 if maskButton.check_click(event):
                     if not mask_mandate_active:
                         if current_day - last_mask_day >=MASK_COOLDOWN: #ensure not spamming intervention
@@ -1289,7 +1396,7 @@ while running:
                         message_text =" vaccine is already active!"
                         message_timer = 60
                         message_color = con.RED
-
+#----------------------------------simulation page next button----------------------------
                 if sim_next.check_click(event) and not simulation_running:
                     if current_simulation_name:
                         current_simulation_id = get_simulation_id_by_name(current_simulation_name)
@@ -1312,6 +1419,7 @@ while running:
                     else:
                         print("No results found for this simulation")
                         results = []  # Empty list to avoid errors
+                    handle_active_interventions_on_exit()
                     current_page = 'dashboard_page'
 
 
@@ -1325,14 +1433,18 @@ while running:
                     if button.check_click(event):
                         if button.text == 'QUIT':
                             clear_simulation_results(current_simulation_id)
+                            handle_active_interventions_on_exit()
                             running = False
                         if button.text == 'CONTINUE':
                             simulation_running = False
                             current_page = previous_page
                         if button.text == 'RESTART':
                             clear_simulation_results(current_simulation_id)
+                            handle_active_interventions_on_exit()
+
                             # FULL RESET
                             historic_virus = 0
+                            current_budget = initial_budget
                             agentArr = []
                             current_simulation_name = None
                             sim_name = None
@@ -1356,6 +1468,7 @@ while running:
     elif current_page == 'simulation_page':
         update_simulation()
         draw_simulation_screen()
+        draw_key(screen)
         update_day()
         # Update message timer
         if message_timer > 0:

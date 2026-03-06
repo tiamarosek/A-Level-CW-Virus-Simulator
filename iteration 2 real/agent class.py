@@ -108,13 +108,13 @@ class Agent:
                 self.state = "susceptible"
                 self.immunity_timer = 0
 
-        #hospital timer incremented
-        if self.hospitalised:
-            self.hospital_timer += 1
-            #no longer hospitalised once threshold reached
-            if self.hospital_timer > 150:
-                self.hospitalised = False
-                self.hospital_timer = 0
+        # #hospital timer incremented
+        # if self.hospitalised:
+        #     self.hospital_timer += 1
+        #     #no longer hospitalised once threshold reached
+        #     if self.hospital_timer > 150:
+        #         self.hospitalised = False
+        #         self.hospital_timer = 0
 
     def apply_intervention(self, intervention: dict):
         """Apply policy interventions (e.g. masks, speed limits)."""

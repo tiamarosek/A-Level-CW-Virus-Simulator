@@ -3,7 +3,7 @@ import math
 import constants as con
 import pygame as pg
 from databasetest import load_agent_params
-from zones import get_zone_lefts, get_zone_width
+from zones import get_zone_lefts, get_zone_width, initialise_zones
 
 
 # screen = pg.display.set_mode((con.WIDTH, con.HEIGHT))
@@ -120,9 +120,9 @@ class Agent:
         self.y += self.vy
 
         actual_speed = self.speed
-        if lockdown_active and self.zone_left is not None:
+        if lockdown_active and self.zone_left is not None and self.compliant == True:
             #slow speed
-            actual_speed *= 0.3
+            #actual_speed *= 0.3
             self.x = max(self.zone_left + self.radius, min(self.x, self.zone_right - self.radius))
             #.y = max(self.sim_top + self.radius, min(self.y, self.zone_bottom - self.radius))
 
@@ -131,12 +131,7 @@ class Agent:
             print(f"Agent {self.id} missing zone info!")
 
         # -------boundary handling --------
-        if lockdown_active and self.zone_left is not None:
-            #slow speed
-            #actual_speed *= 0.3
-            #self.vx = (self.vx / mag) * actual_speed * speed_mult
-            #self.vy = (self.vy / mag) * actual_speed * speed_mult
-            #restrict movement within zone
+        if lockdown_active and self.zone_left is not None and self.compliant == True:
             if self.x - self.radius <self.zone_left: #check if out of zone
                 self.x = self.zone_left + self.radius #put into zone
                 self.vx *= -1 #bounce at boundary
@@ -153,14 +148,14 @@ class Agent:
             elif self.x + self.radius > sim_right:
                 self.x = sim_right - self.radius
                 self.vx *= -1
-            # top boundary
-            if self.y - self.radius < sim_top:
-                self.y = sim_top + self.radius
-                self.vy *= -1
-            # bottom boundary
-            elif self.y + self.radius > sim_bottom:
-                self.y = sim_bottom - self.radius
-                self.vy *= -1
+        # top boundary
+        if self.y - self.radius < sim_top:
+            self.y = sim_top + self.radius
+            self.vy *= -1
+        # bottom boundary
+        elif self.y + self.radius > sim_bottom:
+            self.y = sim_bottom - self.radius
+            self.vy *= -1
 
     # #agents can only request the hospital
     # def needs_hospital(self,current_day):
@@ -186,6 +181,7 @@ class Agent:
         zone_lefts = get_zone_lefts()
         zone_width = get_zone_width()
 
+       # print("zones:", zone_lefts, "width:", zone_width, "agent x:", self.x)
 
         for i, left in enumerate(zone_lefts):
             right = left + zone_width
@@ -193,7 +189,9 @@ class Agent:
                 self.zone_index = i
                 self.zone_left = left
                 self.zone_right = right
-                break
+                return
+
+        print(f"Agent {self.id} FAILED zone assignment x={self.x}")
 
     def update_state(self):
         """update infection timer, handle recovery"""
@@ -222,7 +220,7 @@ class Agent:
 
         # ------immune----------
         elif self.state == "immune":
-            #print(f"Agent {self.id} immune | timer={self.immunity_timer} | duration={self.immunity_duration}")
+            print(f"Agent {self.id} immune | timer={self.immunity_timer} | duration={self.immunity_duration}")
             self.speed = 1
             self.immunity_timer += 1
 
@@ -363,6 +361,7 @@ class Agent:
 def initialise_population(
         population_size: int,
         initial_infected: int,
+        compliance_rate: float,
         x_min,
         y_min,
         x_max,
@@ -402,6 +401,13 @@ def initialise_population(
         agent.infection_timer = 0
 
     for agent in populationArr:
+        agent.compliant = random.random() < compliance_rate
+        print(f'Agent {agent.id} compliant is {agent.compliant}')
+
+    initialise_zones(264,936)
+    for agent in populationArr:
         agent.assign_zone()
+        #print(f'zone assigned, {agent.id} has {agent.zone_left}')
+
 
     return populationArr

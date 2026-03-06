@@ -5,6 +5,14 @@ import constants as con
 zone_width = 0
 zone_lefts = []
 
+def initialise_zones(sim_left, sim_right, zone_count=3):
+    """calculate zone positions before sim starts"""
+    global zone_lefts, zone_width
+    sim_width = sim_right - sim_left  # calculate width
+    zone_width = sim_width // zone_count  # calculate zone width
+    zone_lefts = [sim_left + i * zone_width for i in range(zone_count)]  # create a tuple of zone lefts
+
+
 def draw_zones(screen, sim_left, sim_right, sim_top, sim_bottom):
     global zone_lefts, zone_width #update global using dimenesions passed in main program
     """drae borders to create zone boundaries"""
@@ -17,7 +25,7 @@ def draw_zones(screen, sim_left, sim_right, sim_top, sim_bottom):
         #draw border
         pg.draw.line(screen, con.BLACK, (x, sim_top), (x, sim_bottom), 2)
 
-    zone_lefts = [sim_left + i * zone_width for i in range(zone_count)] #create a tuple of zone lefts
+    #zone_lefts = [sim_left + i * zone_width for i in range(zone_count)] #create a tuple of zone lefts
 
 def get_zone_lefts():
     """get method to return left of zone"""
