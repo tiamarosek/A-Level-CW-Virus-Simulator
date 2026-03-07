@@ -1,5 +1,6 @@
 # database.py
 import sqlite3
+import os
 
 #from testing import customSlidersArr
 
@@ -213,8 +214,17 @@ def get_simulation_id_by_name(simulation_name):
 
 def get_simulation_results(simulation_id):
     """Retrieve all time series data for a given simulation"""
-    conn = sqlite3.connect("VirusSimulatorDB.db") #connect to db
+    path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+    conn = sqlite3.connect(path) #connect to db
     cursor = conn.cursor() #def cursor
+
+    #path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+
+
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    print(cursor.fetchall())
+    print("DB exists:", os.path.exists(path))
+    print('hi')
 
     cursor.execute("""
         SELECT timestep, infected, deaths, recovered 
