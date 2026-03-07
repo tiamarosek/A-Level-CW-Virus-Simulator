@@ -10,10 +10,10 @@ import constants as con
 from databasetest import load_viruses, save_intervention
 from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
-#from databasetest import load_simulation_params
-#from databasetest import get_simulation_id_by_name, save_timestep_data, get_simulation_results
-#from keycode import draw_key
+from summarystats import display_stats
 from zones import draw_zones,initialise_zones
+from trymatplot import create_graph_surface
+from ml import linear_regression
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -95,6 +95,8 @@ vaccine_end_day = 0
 lockdown_active = False
 lockdown_start_day = None
 lockdown_end_day = None
+#dashboard
+current_graph = 'infected'
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -498,6 +500,15 @@ vaccine2Button = Button(" ", intervention_panel.x_pos + 120, intervention_panel.
 
 sim_next= nextButton
 
+horizon_slider = Slider(pos=(int(con.WIDTH * 0.02) + 220, 1100),
+                        size=(slider_width, slider_height),
+                        init_val=5,
+                        min_val=0,
+                        max_val=100,
+                        label="horizon",
+                        label_on_top=True,
+                        is_int=True)
+
 
 def draw_message():
     """Draw simple message at top of screen"""
@@ -827,10 +838,10 @@ dashboard_panel_UI_arr = [
             SUMMARY STATISTICS""",27,110,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True,font_size=con.FONT_EXTRA_SMALL),
 Button('AI FINDINGS',925,125,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('INTERACTIVE GRAPH',344,243,512,213,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
-Button('Option 1',323,137,157,54,screen,con.PANEL_COLOUR),
-Button('Option 2',520,137,157,54,screen,con.PANEL_COLOUR),
-Button('Option 3',723,137,157,54,screen,con.PANEL_COLOUR),
-Button('DASHBOARD',41,0,1101,90,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button('Infections',323,137,157,54,screen,con.PANEL_COLOUR),
+Button('Deaths',520,137,157,54,screen,con.PANEL_COLOUR),
+Button('Comprehensive',723,137,157,54,screen,con.PANEL_COLOUR),
+Button('DASHBOARD',41,0,1101,90,screen,con.PANEL_COLOUR,enabled=False,no_hover=True, font_size=con.FONT_LARGE),
 Button('EXPAND',(344),(219+200),84,31,screen,con.RED),
 Button('''DOWNLOAD GRAPHS
        AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL)
@@ -853,28 +864,8 @@ def draw_dashboard_page():
             title_text = title_font.render(f"Results for: {current_simulation_name}", True, con.WHITE)
             screen.blit(title_text, (50, 50))
 
-        # # Display summary statistics
-        # if results:
-        #     final_day = results[-1][0]
-        #     final_infected = results[-1][1]
-        #     final_deaths = results[-1][3]
-        #     final_recovered = results[-1][4]
-        #     total_days = current_day
-        #
-        #
-        #     stats_text = [
-        #         f"Total Days: {total_days}",
-        #         f"Final Infected: {final_infected}",
-        #         f"Total Deaths: {final_deaths}",
-        #         f"Total Recovered: {final_recovered}"
-        #
-        #     ]
-        #
-        #     y_pos = 150
-        #     for text in stats_text:
-        #         text_surface = con.STATS_FONT.render(text, True, con.WHITE)
-        #         screen.blit(text_surface, (50, y_pos))
-        #         y_pos += 40
+
+    horizon_slider.render(screen)
 
 
 #---------------------UI elements for dashboard ------------
@@ -1425,8 +1416,25 @@ while running:
 
     # ---------------- DASHBOARD PAGE ----------------
             elif current_page == 'dashboard_page':
+                handle_active_interventions_on_exit()
                 draw_dashboard_page()
+                results = get_simulation_results(current_simulation_id)
 
+                for button in dashboard_panel_UI_arr:
+                    if dashboard_panel_UI_arr[3].check_click(event):
+                        current_graph = 'infected'
+                    if dashboard_panel_UI_arr[4].check_click(event):
+                        current_graph = 'dead'
+                    if dashboard_panel_UI_arr[5].check_click(event):
+                        current_graph = 'all'
+
+
+                # timesteps = [r[0] for r in results]
+                # infected = [r[1] for r in results]
+                # print(timesteps, infected)
+                #
+                # graph_surface = create_graph_surface(timesteps, infected)
+                # screen.blit(graph_surface, (50, 50))
     # ---------------- PAUSE PAGE ----------------
             elif current_page == 'pause_page':
                 for button in pause_page_buttons_arr:
@@ -1476,6 +1484,15 @@ while running:
         #print(current_day)
     elif current_page == 'dashboard_page':
         draw_dashboard_page()
+        timesteps = [r[0] for r in results]
+        infected = [r[1] for r in results]
+        dead = [r[2] for r in results]
+        immune = [r[3] for r in results]
+        #print(timesteps, infected)
+        #linear_regression(timesteps, infected, horizon_slider.get_value())
+        display_stats(current_simulation_id, timesteps, infected, dead, immune, screen)
+        graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
+        screen.blit(graph_surface, (344, 243))
     elif current_page == 'pause_page':
         draw_pause_page()
     pg.display.update()

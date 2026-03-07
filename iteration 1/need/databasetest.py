@@ -222,14 +222,17 @@ def get_simulation_results(simulation_id):
 
 
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
-    print(cursor.fetchall())
-    print("DB exists:", os.path.exists(path))
-    print('hi')
+    #print(cursor.fetchall())
+    #print("DB exists:", os.path.exists(path))
+    #print('hi')
 
     cursor.execute("""
-        SELECT timestep, infected, deaths, recovered 
+        SELECT timestep, AVG(infected), 
+        AVG(deaths), 
+        AVG(recovered) 
         FROM result 
         WHERE simulation_id = ?
+        GROUP BY timestep
         ORDER BY timestep
     """, (simulation_id,)) #retrieve current values data
 
@@ -272,3 +275,23 @@ def save_intervention(simulation_id, intervention_type, start, end):
     finally:
         conn.close() #close db no matter outcome
 
+def get_intervention_start(simulation_id):
+    path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+    conn = sqlite3.connect(path) #connect to db
+    cursor = conn.cursor() #def cursor
+
+    cursor.execute("""
+        SELECT type,start, end
+        FROM intervention
+        WHERE simulation_id = ?
+    """, (simulation_id,))
+
+    #store table results
+    result = cursor.fetchone()
+
+    conn.close() #close connection
+
+    #if any interventions then return
+    if result:
+        return result
+    return None
