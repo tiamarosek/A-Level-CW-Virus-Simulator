@@ -24,7 +24,33 @@ def linear_regression(timesteps, infected, horizon):
 
     print("Predicted infections in 5 days:", round(prediction))
 
+def ar1_prediction(infected, horizon):
+    """Simple AR(1) model to forecast infections"""
 
+    # initialise variables used to estimate the AR(1) coefficient (phi)
+    numerator = 0
+    denominator = 0
+
+    # iterate through infection data starting from the second value
+    for t in range(1, len(infected)):
+        # calculate numerator for phi estimation
+        numerator += infected[t] * infected[t-1]
+        # calculate denominator for phi estimation
+        denominator += infected[t-1] ** 2
+
+    # compute coefficient (phi)
+    phi = numerator / denominator
+
+    # use last infection value as starting point
+    prediction = infected[-1]
+
+    # forecast forward
+    for _ in range(horizon):
+        # each future value depends on the previous predicted value
+        prediction = phi * prediction
+
+    #debugging
+    print('ar1',round(prediction))
 
 
 

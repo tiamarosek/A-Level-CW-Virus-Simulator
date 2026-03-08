@@ -46,15 +46,6 @@ def create_graph_surface(simulation_id,timesteps, infected, dead, recovered, dis
     ax.set_ylabel("Population")
 
     if displaying == 'infected':
-        # for i in range(1, len(infected) - 1): #iterate through no. of infected
-        #         #find most no. of infected agents
-        #     if infected[i] > infected[i - 1] and infected[i] > infected[i + 1]:
-        #         peak_time = timesteps[i]
-        #         peak_value = infected[i]
-        #
-        #         print("Turning point at:", peak_time)
-        #         print("Infected:", peak_value)
-
         #plot data
         ax.plot(timesteps, infected, label="Infected")
         # title

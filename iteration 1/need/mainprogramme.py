@@ -13,7 +13,7 @@ from databasetest import save_simulation, load_simulation_params, get_simulation
 from summarystats import display_stats
 from zones import draw_zones,initialise_zones
 from trymatplot import create_graph_surface
-from ml import linear_regression
+from ml import linear_regression, ar1_prediction
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -500,7 +500,7 @@ vaccine2Button = Button(" ", intervention_panel.x_pos + 120, intervention_panel.
 
 sim_next= nextButton
 
-horizon_slider = Slider(pos=(int(con.WIDTH * 0.02) + 220, 1100),
+horizon_slider = Slider(pos=(925, 125),
                         size=(slider_width, slider_height),
                         init_val=5,
                         min_val=0,
@@ -508,7 +508,6 @@ horizon_slider = Slider(pos=(int(con.WIDTH * 0.02) + 220, 1100),
                         label="horizon",
                         label_on_top=True,
                         is_int=True)
-
 
 def draw_message():
     """Draw simple message at top of screen"""
@@ -613,6 +612,7 @@ def apply_vaccine_to_agents():
                 agent.set_state('immune')# Vaccinated agents become immune
                 print('vacc applied')
                 if agent.getState() == 'immune':
+                    print('agent been vax')
                     agent.immunity_timer =0
                 #agent.update_state()
                 vaccinated_count += 1
@@ -852,8 +852,7 @@ def draw_historical_page():
 
 #---------------------UI elements for dashboard ------------
 dashboard_panel_UI_arr = [
-    Button("""CRITICAL POINTS AND
-            SUMMARY STATISTICS""",27,110,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True,font_size=con.FONT_EXTRA_SMALL),
+    Button(' ',27,110,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True,font_size=con.FONT_EXTRA_SMALL),
 Button('AI FINDINGS',925,125,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('INTERACTIVE GRAPH',344,243,512,213,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('Infections',323,137,157,54,screen,con.PANEL_COLOUR),
@@ -882,8 +881,11 @@ def draw_dashboard_page():
             title_text = title_font.render(f"Results for: {current_simulation_name}", True, con.WHITE)
             screen.blit(title_text, (50, 50))
 
-
+    if horizon_slider.slider_bar.collidepoint(mouse_pos) and mouse[0]:
+        horizon_slider.move_slider(mouse_pos)
     horizon_slider.render(screen)
+    horizon_slider.display_value(screen)
+
 
 
 #---------------------UI elements for dashboard ------------
@@ -1507,7 +1509,8 @@ while running:
         dead = [r[2] for r in results]
         immune = [r[3] for r in results]
         #print(timesteps, infected)
-        #linear_regression(timesteps, infected, horizon_slider.get_value())
+        linear_regression(timesteps, infected, horizon_slider.get_value())
+        ar1_prediction(infected, 5)
         display_stats(current_simulation_id, timesteps, infected, dead, immune, screen)
         graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
         screen.blit(graph_surface, (344, 243))

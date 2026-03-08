@@ -12,9 +12,6 @@ def display_stats(simulation_id,timesteps, infected, dead, recovered,screen ):
             peak_time = timesteps[i]
             peak_value = infected[i]
 
-          #  print("infect Turning point at:", peak_time)
-          #  print("Infected:", peak_value)
-
     growth_rates = []
     #Infection growth rate
     for i in range(1, len(infected)):
@@ -35,9 +32,6 @@ def display_stats(simulation_id,timesteps, infected, dead, recovered,screen ):
 
     avg_before = sum(before) / len(before)
     avg_after = sum(after) / len(after)
-
-   # print("Avg growth before intervention:", avg_before)
-   # print("Avg growth after intervention:", avg_after)
 
     stats = [
         f"Peak infected: {int(peak_value)}",
