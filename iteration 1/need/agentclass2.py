@@ -181,8 +181,6 @@ class Agent:
         zone_lefts = get_zone_lefts()
         zone_width = get_zone_width()
 
-       # print("zones:", zone_lefts, "width:", zone_width, "agent x:", self.x)
-
         for i, left in enumerate(zone_lefts):
             right = left + zone_width
             if left<=self.x<right:

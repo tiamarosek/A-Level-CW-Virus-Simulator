@@ -320,7 +320,7 @@ class Slider:
 # Create buttons list with different colors
 start_y = 180
 menuButtonsArr = [
-    Button('EXPLANATION', con.WIDTH // 2 - 570, start_y,
+    Button(' ', con.WIDTH // 2 - 570, start_y,
            400, 500, screen = screen, colour= con.WHITE ,image = None, enabled=False, no_hover=True,use_image=False),
                                                 #made change here, disabled button, disabled hover
     Button('HISTORIC VIRUS',
@@ -334,7 +334,7 @@ menuButtonsArr = [
            con.WIDTH // 2 - 150, start_y + 220,
            300, 60, screen, con.BLUE),
 
-    Button('INSTRUCTIONS',
+    Button(' ',
            con.WIDTH // 2 + 170, start_y,
            400, 500, screen, con.DARK_GREEN, enabled=False, no_hover=True),
 ]                                                #made change here, disabled button, disabled hover
@@ -599,7 +599,7 @@ def update_vacc_status():
         print(f'vacc applied on day {current_day}')
 
     if vaccine_state == VACCINE_ACTIVE and current_day >= vaccine_production_end_day + 20:
-        vaccine_state = VACCINE_INACTIVE
+         vaccine_state = VACCINE_INACTIVE
 
 def apply_vaccine_to_agents():
     """Apply the vaccine effect to all susceptible agents"""
@@ -792,6 +792,24 @@ def draw_menu_page():
 
     saveButton.draw()
     load_virus_box.draw(screen)
+
+    explanation_lines = con.explanation_text.split('\n')
+    explanation_x, explanation_y = (con.WIDTH // 2 - 560), (start_y +5)  # Starting position
+
+    instruction_lines = con.instructions_text.split('\n')
+    instruction_x, instruction_y = ((con.WIDTH // 2 + 175), start_y+5)
+
+    # Blit each line
+    for line in explanation_lines:
+        text_surface = con.FONT_SMALL.render(line, True, con.BLACK)
+        screen.blit(text_surface, (explanation_x, explanation_y))
+        explanation_y += con.FONT_SMALL.get_linesize()  # Move y down for next line
+
+    for line in instruction_lines:
+        text_surface = con.FONT_SMALL.render(line, True, con.BLACK)
+        screen.blit(text_surface, (instruction_x, instruction_y))
+        instruction_y += con.FONT_SMALL.get_linesize()  # Move y down for next line
+
 
 def draw_custom_virus_page():
     global historic_virus

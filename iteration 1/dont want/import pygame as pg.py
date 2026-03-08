@@ -54,7 +54,7 @@ subtitle_pos = (con.WIDTH//2, 120)
 
 start_y = 180
 
-buttons = [Button('Explanation', con.WIDTH//2 - 200, start_y, 400, 60, menu_screen, con.WHITE, True),
+buttons = [Button('explanation_text', con.WIDTH//2 - 200, start_y, 400, 60, menu_screen, con.WHITE, True),
            
            Button('HISTORIC VIRUS', 
            con.WIDTH//2 - 150, start_y + 80, 

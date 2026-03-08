@@ -37,5 +37,23 @@ tickbox_button_img = pg.image.load("tickbutton.png")
 FRAMES_PER_DAY = 60
 BASE_LOCKDOWN_COST = 50000
 COST_PER_INFECTED = 500
-
-
+explanation_text = (
+    "This simulation models the spread of a virus in a \n population over time.\n"
+    "Each agent represents an individual with \n specific characteristics\n"
+    "such as susceptibility, immunity, and compliance \n with interventions.\n"
+    "You can observe how different factors, \n such as infection rates,\n"
+    "lockdowns, and vaccination strategies, influence \n the overall outcome\n"
+    "of the outbreak.\n"
+    "The simulation aims to provide insights into how  \n interventions\n"
+    "impact virus transmission and population health."
+)
+instructions_text = (
+    "Use the sliders and input fields to adjust \n parameters like infection rate,\n"
+    "recovery time, and compliance levels.\n"
+    "Click the 'Start Simulation' button to run the \n simulation and watch the\n"
+    "agents interact in real time.\n"
+    "Use the 'Pause' button to stop the simulation \n temporarily or the 'Reset'\n"
+    "button to restart with new settings.\n"
+    "Observe the graphs and summary statistics on \n the dashboard to track\n"
+    "infections, recoveries, and deaths over time."
+)
