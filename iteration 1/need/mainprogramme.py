@@ -7,7 +7,7 @@ import textbox
 #import sys
 import constants as con
 #import sqlite3
-from databasetest import load_viruses, save_intervention
+from databasetest import load_viruses, save_intervention, get_lockdown_actions, save_policy, get_policy
 from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
 from summarystats import display_stats
@@ -98,6 +98,7 @@ lockdown_start_day = None
 lockdown_end_day = None
 #dashboard
 current_graph = 'infected'
+Q = rl.init_q_table()
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -862,8 +863,16 @@ Button('Comprehensive',723,137,157,54,screen,con.PANEL_COLOUR),
 Button('DASHBOARD',41,0,1101,90,screen,con.PANEL_COLOUR,enabled=False,no_hover=True, font_size=con.FONT_LARGE),
 Button('EXPAND',(344),(219+200),84,31,screen,con.RED),
 Button('''DOWNLOAD GRAPHS
-       AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL)
+       AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL),
+Button('Train model',(925-84),623,84,31,screen,con.RED)
 ]
+
+enter_sim_to_train = textbox.TextBox(
+    x=con.WIDTH//2 -200,
+    y=con.HEIGHT -60 ,
+    w=400,
+    h=50
+)
 
 
 def draw_dashboard_page():
@@ -875,6 +884,7 @@ def draw_dashboard_page():
     screen.fill(con.BG)
     for element in dashboard_panel_UI_arr:
         element.draw()
+
 
         # Display simulation name
         if current_simulation_name:
@@ -891,7 +901,11 @@ def draw_dashboard_page():
     text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
     screen.blit(text_surface, (927, 160))
 
+    enter_sim_to_train.draw(screen)
+
 #---------------------UI elements for dashboard ------------
+
+
 pause_page_buttons_arr = [Button('SIMULATION PAUSED',78,19, 1045,128,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('CONTINUE',446,171, 298,129,screen,con.PANEL_COLOUR),
 Button('RESTART',446,362, 298,129,screen,con.PANEL_COLOUR),
@@ -1071,14 +1085,9 @@ def handle_active_interventions_on_exit():
         # no longer active
         vaccine_state = 0
 
+policy_saved = False
 
-Q = rl.init_q_table()
-
-alpha = 0.1
-gamma = 0.9
-epsilon = 0.1
-
-
+#-----------------------------loop-----------------------------------------
 
 
 while running:
@@ -1093,6 +1102,8 @@ while running:
             virus_name_box.handle_event(event)
         if current_page == 'menu_page':
             load_virus_box.handle_event(event)
+        if current_page == 'dashboard_page':
+            enter_sim_to_train.handle_event(event)
 
         if event.type == pg.MOUSEBUTTONDOWN:
 
@@ -1453,6 +1464,10 @@ while running:
                 draw_dashboard_page()
                 results = get_simulation_results(current_simulation_id)
 
+                #enter_sim_to_train.handle_event(event)
+                simulation_name = enter_sim_to_train.text
+                print(simulation_name)
+
                 for button in dashboard_panel_UI_arr:
                     if dashboard_panel_UI_arr[3].check_click(event):
                         current_graph = 'infected'
@@ -1460,7 +1475,32 @@ while running:
                         current_graph = 'dead'
                     if dashboard_panel_UI_arr[5].check_click(event):
                         current_graph = 'all'
+                    if dashboard_panel_UI_arr[9].check_click(event):
+                        print('training')
+                        #simulation_name = enter_sim_to_train.text
+                        train_simulation_id = get_simulation_id_by_name(simulation_name)
+                        print(train_simulation_id)
+                        results_training = get_simulation_results(train_simulation_id)
+                        infected_training = [r[1] for r in results_training]
+                        lockdowns = get_lockdown_actions(train_simulation_id, len(infected_training))
+                        population = (load_simulation_params(simulation_name)['population_size'])
+                        for _ in range(10000):
+                            rl.train_from_results(Q, infected_training, lockdowns, population)
 
+                        policy = rl.derive_policy(Q)
+                        if policy_saved == False:
+                            save_policy(train_simulation_id, policy)
+                            policy_saved = True
+                        print("Learned policy:\n")
+
+                        for state in policy:
+                            if policy[state] == 1:
+                                print(state, "->", policy[state])
+
+
+
+                #enter_sim_to_train.handle_event(event)
+                #simulation_name = enter_sim_to_train.text
 
                 # timesteps = [r[0] for r in results]
                 # infected = [r[1] for r in results]

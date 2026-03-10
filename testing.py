@@ -541,8 +541,17 @@ Button('Option 3',723,137,157,54,screen,con.PANEL_COLOUR),
 Button('DASHBOARD',41,0,1101,90,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('EXPAND',(344),(219+200),84,31,screen,con.RED),
 Button('''DOWNLOAD GRAPHS
-       AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL)
+       AS PDF''',292,623,157,54,screen,con.PANEL_COLOUR,font_size=con.FONT_EXTRA_SMALL),
+Button('Train model',(con.WIDTH//2 -200),(219+200),84,31,screen,con.RED)
 ]
+
+enter_sim_to_train = textbox.TextBox(
+    x=con.WIDTH//2 -200,
+    y=con.HEIGHT -60 ,
+    w=400,
+    h=50
+)
+
 
 
 def draw_dashboard_page():

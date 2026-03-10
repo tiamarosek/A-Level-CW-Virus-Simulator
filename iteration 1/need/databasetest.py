@@ -295,3 +295,74 @@ def get_intervention_start(simulation_id):
     if result:
         return result
     return None
+
+
+def get_lockdown_actions(simulation_id, total_days):
+    """return lockdown actions for a given simulation"""
+    path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+    conn = sqlite3.connect(path) #connect to db
+    cursor = conn.cursor() #establish cursor
+
+    #only return where intervention type is lockdown
+    cursor.execute("""
+        SELECT start, end
+        FROM intervention
+        WHERE simulation_id = ? AND type = 'l'
+    """, (simulation_id,))
+
+    #return all interventions
+    interventions = cursor.fetchall()
+    #close connection
+    conn.close()
+
+    # default: no intervention
+    actions = [0] * total_days #no empty actions, no lockdown = 0
+
+    # fill lockdown periods
+    for start, end in interventions:
+        #iterate through length of lockdown and fill as true
+        for day in range(start, end + 1):
+            if day < total_days:
+                actions[day] = 1
+    return actions
+
+def save_policy(simulation_id, policy):
+    """save policy for a given simulation"""
+    path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+    conn = sqlite3.connect(path)  # connect to db
+    cursor = conn.cursor()  # establish cursor
+
+    # Delete any existing policies for this simulation ID
+    cursor.execute("DELETE FROM policy WHERE simulation_id = ?", (simulation_id,))
+
+    #iterate through states and actions in pairs
+    for state, action in policy.items():
+        infection_state, growth_state, days_state = state
+        #insert into table
+        cursor.execute("""
+                INSERT INTO policy (simulation_id, infection_state, growth_state, days_state, action)
+                VALUES (?, ?, ?, ?, ?)
+                """, (simulation_id, infection_state, growth_state, days_state, action))
+
+    #commit transaction to keep all changes
+    conn.commit()
+    conn.close() #close connection
+    #debugging
+    print(f"Policy saved for simulation {simulation_id}.")
+
+def get_policy(sim_id):
+    """retrieve all policies where action is 1 (lockdown)"""
+    path = r"C:\Users\jenny\OneDrive - St Dunstan's College\comp\nea\dev\project-yes\\iteration 1\need\VirusSimulatorDB.db"
+    conn = sqlite3.connect(path)  # connect to db
+    cursor = conn.cursor()  # establish cursor
+
+    cursor.execute("""
+           SELECT infection_state, growth_state, days_state
+           FROM policy
+           WHERE simulation_id = ? AND action = 1
+       """, (sim_id))
+
+    results = cursor.fetchall()  # list of tuples:(infection_state, growth_state, days_state)
+    conn.close()
+
+    return results

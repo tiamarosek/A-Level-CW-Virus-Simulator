@@ -1,4 +1,15 @@
 import random
+import constants as con
+from databasetest import get_simulation_results,get_intervention_start, get_lockdown_actions
+
+results = get_simulation_results(36)
+infected = [r[1] for r in results]
+#interventions = get_intervention_start(38)
+lockdowns = get_lockdown_actions(36, len(infected))
+print(infected)
+print(lockdowns)
+print(len(infected))
+print(len(lockdowns))
 
 def init_q_table():
     """initialise q table"""
@@ -36,11 +47,12 @@ def get_growth_state(growth):
     else:
         return 2      # increasing
 
-def get_state(infected, population, growth, days_since_lockdown):
+def get_state(infected, population, growth, timestep,lockdown_end_day):
     """turn raw result data into states for agent"""
     infection_state = get_infection_state(infected, population)
     growth_state = get_growth_state(growth)
 
+    days_since_lockdown = timestep - lockdown_end_day
     days_state = min(days_since_lockdown, 5)
 
     return (infection_state, growth_state, days_state)
@@ -78,31 +90,73 @@ def update_q(Q, state, action, reward, next_state, alpha, gamma):
         reward + gamma * best_future - Q[state][action]
     )
 
-# def train_agent(Q, episodes, alpha, gamma):
-#     """agent learns by running many simulations"""
-#     for episode in range(episodes):
-#
-#         infected, population, growth, days_since_lockdown = reset_simulation()
-#         state = get_state(infected, population, growth, days_since_lockdown)
-#
-#         for step in range(100):
-#
-#             action = choose_action(Q, state, epsilon=0.1)
-#
-#             next_state, infected, cost = simulate_step(action)
-#
-#             reward = calculate_reward(infected, cost)
-#
-#             update_q(Q, state, action, reward, next_state, alpha, gamma)
-#
-#             state = next_state
+
+
+def train_from_results(Q, infected_data, actions, population):
+
+    lockdown_end_day = 0
+
+    for i in range(1, len(infected_data)-1):
+
+        infected = infected_data[i]
+
+        growth = infected_data[i] - infected_data[i-1]
+
+        state = get_state(infected, population, growth, i, lockdown_end_day)
+
+        action = actions[i]
+        if action ==1:
+            cost = con.BASE_LOCKDOWN_COST
+        else:
+            cost = 0
+        reward = calculate_reward(infected, cost)  # lower infections = better
+
+        Q[state][action] += 0.1 * reward
+
+        # update lockdown tracking
+        if action == 1:  # lockdown triggered
+            lockdown_end_day = i
+
+
+
+
 
 def derive_policy(Q):
     """optimal policy"""
-    policy = {}
-
+    policy = {} #empty policy table
+    #iterate through states and derive policy
     for state in Q:
 
         policy[state] = Q[state].index(max(Q[state]))
 
     return policy
+
+
+population = 106
+#
+# infected_data = [
+# 5, 8, 12, 18, 30, 50, 80, 120, 180, 240,
+# 300, 350, 380, 360, 330, 290, 240, 200,
+# 150, 110, 80, 60, 40, 25, 15
+# ]
+# print(len(infected_data))
+# actions = [
+# 0,0,0,0,0,0,0,0,
+# 1,1,1,1,
+# 0,0,0,0,0,0,
+# 0,0,0,0,0,0,0
+# ]
+# print(len(actions))
+Q = init_q_table()
+#
+for _ in range(10000):
+    train_from_results(Q, infected, lockdowns, population)
+
+policy = derive_policy(Q)
+
+print("Learned policy:\n")
+
+for state in policy:
+    if policy[state] == 1:
+        print(state, "->", policy[state])
+
