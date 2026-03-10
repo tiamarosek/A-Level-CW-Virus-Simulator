@@ -13,7 +13,7 @@ from databasetest import save_simulation, load_simulation_params, get_simulation
 from summarystats import display_stats
 from zones import draw_zones,initialise_zones
 from trymatplot import create_graph_surface
-from ml import linear_regression, ar1_prediction
+from ml import ar1_prediction
 import reinforcementlearning as rl
 #----------initialise---------
 pg.init()
@@ -1562,7 +1562,7 @@ while running:
         dead = [r[2] for r in results]
         immune = [r[3] for r in results]
         #print(timesteps, infected)
-        linear_regression(timesteps, infected, horizon_slider.get_value())
+       #linear_regression(timesteps, infected, horizon_slider.get_value())
         prediction = ar1_prediction(infected, horizon_slider.get_value())
         text = f"{prediction} infections in {horizon_slider.get_value()} days"
         text_surface = con.FONT_SMALL.render(text, True, con.WHITE)

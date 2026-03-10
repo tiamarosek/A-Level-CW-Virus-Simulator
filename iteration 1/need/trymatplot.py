@@ -96,6 +96,8 @@ def create_graph_surface(simulation_id,timesteps, infected, dead, recovered, dis
     size = canvas.get_width_height()
     #Convert to a Pygame surface
     surface = pg.image.frombuffer(raw_data, size, "RGBA")
+    #save as pdf
+    #plt.savefig("simulation_results.pdf")
     #Closing it frees memory.
     plt.close(fig)
     #Return the surface
