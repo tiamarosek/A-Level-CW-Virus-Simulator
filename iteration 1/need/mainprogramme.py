@@ -14,6 +14,7 @@ from summarystats import display_stats
 from zones import draw_zones,initialise_zones
 from trymatplot import create_graph_surface
 from ml import linear_regression, ar1_prediction
+import reinforcementlearning as rl
 #----------initialise---------
 pg.init()
 pg.font.init()
@@ -500,7 +501,7 @@ vaccine2Button = Button(" ", intervention_panel.x_pos + 120, intervention_panel.
 
 sim_next= nextButton
 
-horizon_slider = Slider(pos=(925, 125),
+horizon_slider = Slider(pos=(2100, 305),
                         size=(slider_width, slider_height),
                         init_val=5,
                         min_val=0,
@@ -886,7 +887,9 @@ def draw_dashboard_page():
     horizon_slider.render(screen)
     horizon_slider.display_value(screen)
 
-
+    text = "AR(1) prediction: "
+    text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
+    screen.blit(text_surface, (927, 160))
 
 #---------------------UI elements for dashboard ------------
 pause_page_buttons_arr = [Button('SIMULATION PAUSED',78,19, 1045,128,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
@@ -989,6 +992,7 @@ def save_current_timestep():
         deaths=counts['deaths'],
         recovered=counts['recovered']
     )
+
     #print every ten days debug
     if current_day % 10 == 0:
         print(f"Day {current_day}: Saved data for '{current_simulation_name}'")
@@ -1066,6 +1070,15 @@ def handle_active_interventions_on_exit():
             save_intervention(current_simulation_id, 'v2', vaccine_start_day, current_day)
         # no longer active
         vaccine_state = 0
+
+
+Q = rl.init_q_table()
+
+alpha = 0.1
+gamma = 0.9
+epsilon = 0.1
+
+
 
 
 while running:
@@ -1510,7 +1523,10 @@ while running:
         immune = [r[3] for r in results]
         #print(timesteps, infected)
         linear_regression(timesteps, infected, horizon_slider.get_value())
-        ar1_prediction(infected, 5)
+        prediction = ar1_prediction(infected, horizon_slider.get_value())
+        text = f"{prediction} infections in {horizon_slider.get_value()} days"
+        text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
+        screen.blit(text_surface, (927, 180))
         display_stats(current_simulation_id, timesteps, infected, dead, immune, screen)
         graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
         screen.blit(graph_surface, (344, 243))

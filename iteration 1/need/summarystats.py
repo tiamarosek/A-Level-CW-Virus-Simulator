@@ -1,16 +1,20 @@
 import constants as con
 from databasetest import get_intervention_start
 
-
+peak_value = None
+peak_time = None
 def display_stats(simulation_id,timesteps, infected, dead, recovered,screen ):
     """display summary statistics """
-
+    global peak_value, peak_time
     #peak infected
     for i in range(1, len(infected) - 1): #iterate through no. of infected
         #find most no. of infected agents
         if infected[i] > infected[i - 1] and infected[i] > infected[i + 1]:
             peak_time = timesteps[i]
             peak_value = infected[i]
+        if peak_value is None:
+            peak_value = infected[0]
+            peak_time = timesteps[0]
 
     growth_rates = []
     #Infection growth rate
@@ -23,8 +27,8 @@ def display_stats(simulation_id,timesteps, infected, dead, recovered,screen ):
    # print("Max growth rate:", max_growth)
 
     #death rate
-    print(dead[-1], (len(timesteps)//10))
-    print("observed death rate:", (dead[-1]) / (len(timesteps)//10))
+    #print(dead[-1], (len(timesteps)//10))
+    #print("observed death rate:", (dead[-1]) / (len(timesteps)//10))
     intervention_start = get_intervention_start(simulation_id)[1]
     intervention_end = get_intervention_start(simulation_id)[2]
     before = growth_rates[:intervention_end]

@@ -22,7 +22,7 @@ def linear_regression(timesteps, infected, horizon):
     future_day = timesteps[-1] + horizon
     prediction = m * future_day + b
 
-    print("Predicted infections in 5 days:", round(prediction))
+    #print("Predicted infections in 5 days:", round(prediction))
 
 def ar1_prediction(infected, horizon):
     """Simple AR(1) model to forecast infections"""
@@ -50,7 +50,7 @@ def ar1_prediction(infected, horizon):
         prediction = phi * prediction
 
     #debugging
-    print('ar1',round(prediction))
+    return round(prediction)
 
 
 
