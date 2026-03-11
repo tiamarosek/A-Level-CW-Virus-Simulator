@@ -2,14 +2,14 @@ import random
 import constants as con
 from databasetest import get_simulation_results,get_intervention_start, get_lockdown_actions
 
-results = get_simulation_results(36)
-infected = [r[1] for r in results]
-#interventions = get_intervention_start(38)
-lockdowns = get_lockdown_actions(36, len(infected))
-print(infected)
-print(lockdowns)
-print(len(infected))
-print(len(lockdowns))
+# results = get_simulation_results(36)
+# infected = [r[1] for r in results]
+# #interventions = get_intervention_start(38)
+# lockdowns = get_lockdown_actions(36, len(infected))
+# print(infected)
+# print(lockdowns)
+# print(len(infected))
+# print(len(lockdowns))
 
 def init_q_table():
     """initialise q table"""
@@ -132,7 +132,7 @@ def derive_policy(Q):
     return policy
 
 
-population = 106
+#population = 106
 #
 # infected_data = [
 # 5, 8, 12, 18, 30, 50, 80, 120, 180, 240,
@@ -148,15 +148,47 @@ population = 106
 # ]
 # print(len(actions))
 Q = init_q_table()
+# #
+# for _ in range(10000):
+#     train_from_results(Q, infected, lockdowns, population)
 #
-for _ in range(10000):
-    train_from_results(Q, infected, lockdowns, population)
+# policy = derive_policy(Q)
+#
+# print("Learned policy:\n")
+#
+# for state in policy:
+#     if policy[state] == 1:
+#         print(state, "->", policy[state])
 
-policy = derive_policy(Q)
 
-print("Learned policy:\n")
+import pygame as pg
 
-for state in policy:
-    if policy[state] == 1:
-        print(state, "->", policy[state])
+def render_policy_surface(policy, screen, start_pos=(927, 280), line_height=25):
+    """Convert Q-learning into a Pygame surface."""
+    infection_labels = ["Low", "Medium", "High"]
+    growth_labels = ["Decreasing", "Stable", "Increasing"]
+    days_labels = ["0", "1", "2", "3", "4", "5+"]
+    action_labels = {0: "No intervention", 1: "Lockdown"}
 
+    x, y = start_pos
+    font = con.FONT_SMALL
+    # Draw header
+    header = f"{'Infection':<10} {'Growth':<10} {'Days':<5} Action"
+    screen.blit(font.render(header, True, con.WHITE), (x, y))
+    y += line_height
+    screen.blit(font.render("-" * 40, True, con.WHITE), (x, y))
+    y += line_height
+
+    # Draw only lockdown lines
+    lockdown_states = [(state, action) for state, action in sorted(policy.items()) if action == 1]
+
+    for state, action in lockdown_states:
+        infection_state, growth_state, days_state = state
+        infection_str = infection_labels[infection_state]
+        growth_str = growth_labels[growth_state]
+        days_str = days_labels[days_state]
+        action_str = action_labels[action]
+
+        line = f"{infection_str:<10} {growth_str:<10} {days_str:<5} {action_str}"
+        screen.blit(font.render(line, True, (255, 0, 0)), (x, y))  # red for lockdown
+        y += line_height

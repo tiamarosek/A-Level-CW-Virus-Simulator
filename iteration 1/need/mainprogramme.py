@@ -12,8 +12,8 @@ from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
 from summarystats import display_stats
 from zones import draw_zones,initialise_zones
-from trymatplot import create_graph_surface
-from ml import linear_regression, ar1_prediction
+from trymatplot import create_graph_surface, save_simulation_graph_pdf, save_graph_pdf
+from ml import ar1_prediction
 import reinforcementlearning as rl
 #----------initialise---------
 pg.init()
@@ -99,6 +99,7 @@ lockdown_end_day = None
 #dashboard
 current_graph = 'infected'
 Q = rl.init_q_table()
+draw_policy = False
 #---------------------------------------------------------------------------------------------------------
 virus_name_box = textbox.TextBox(
     x=con.WIDTH//2 -200,
@@ -1455,59 +1456,58 @@ while running:
                         print("No results found for this simulation")
                         results = []  # Empty list to avoid errors
                     handle_active_interventions_on_exit()
+                    results = get_simulation_results(current_simulation_id)
                     current_page = 'dashboard_page'
 
 
     # ---------------- DASHBOARD PAGE ----------------
             elif current_page == 'dashboard_page':
                 handle_active_interventions_on_exit()
-                draw_dashboard_page()
-                results = get_simulation_results(current_simulation_id)
+                #draw_dashboard_page()
+                #results = get_simulation_results(current_simulation_id)
 
                 #enter_sim_to_train.handle_event(event)
                 simulation_name = enter_sim_to_train.text
                 print(simulation_name)
 
-                for button in dashboard_panel_UI_arr:
-                    if dashboard_panel_UI_arr[3].check_click(event):
-                        current_graph = 'infected'
-                    if dashboard_panel_UI_arr[4].check_click(event):
-                        current_graph = 'dead'
-                    if dashboard_panel_UI_arr[5].check_click(event):
-                        current_graph = 'all'
-                    if dashboard_panel_UI_arr[9].check_click(event):
-                        print('training')
-                        #simulation_name = enter_sim_to_train.text
-                        train_simulation_id = get_simulation_id_by_name(simulation_name)
-                        print(train_simulation_id)
-                        results_training = get_simulation_results(train_simulation_id)
-                        infected_training = [r[1] for r in results_training]
-                        lockdowns = get_lockdown_actions(train_simulation_id, len(infected_training))
-                        population = (load_simulation_params(simulation_name)['population_size'])
-                        for _ in range(10000):
-                            rl.train_from_results(Q, infected_training, lockdowns, population)
+                if dashboard_panel_UI_arr[3].check_click(event):
+                    current_graph = 'infected'
+                if dashboard_panel_UI_arr[4].check_click(event):
+                    current_graph = 'dead'
+                if dashboard_panel_UI_arr[5].check_click(event):
+                    current_graph = 'all'
+                if dashboard_panel_UI_arr[8].check_click(event):
+                    timesteps = [r[0] for r in results]
+                    infected = [r[1] for r in results]
+                    dead = [r[2] for r in results]
+                    immune = [r[3] for r in results]
+                    save_graph_pdf(get_simulation_id_by_name(simulation_name), timesteps, infected, dead, immune)
+                    #save_simulation_graph_pdf(get_simulation_id_by_name(simulation_name), filename="simulation_graph.pdf")
+                if dashboard_panel_UI_arr[9].check_click(event):
+                    print('training')
+                    simulation_name = enter_sim_to_train.text
+                    train_simulation_id = get_simulation_id_by_name(simulation_name)
+                    print(train_simulation_id)
+                    results_training = get_simulation_results(train_simulation_id)
+                    infected_training = [r[1] for r in results_training]
+                    lockdowns = get_lockdown_actions(train_simulation_id, len(infected_training))
+                    population = (load_simulation_params(simulation_name)['population_size'])
+                    for _ in range(10000):
+                        rl.train_from_results(Q, infected_training, lockdowns, population)
 
-                        policy = rl.derive_policy(Q)
-                        if policy_saved == False:
-                            save_policy(train_simulation_id, policy)
-                            policy_saved = True
-                        print("Learned policy:\n")
+                    policy = rl.derive_policy(Q)
+                    if policy_saved == False:
+                        save_policy(train_simulation_id, policy)
+                        policy_saved = True
+                    print("Learned policy:\n")
 
-                        for state in policy:
-                            if policy[state] == 1:
-                                print(state, "->", policy[state])
+                    for state in policy:
+                        if policy[state] == 1:
+                            print(state, "->", policy[state])
+
+                    draw_policy = True
 
 
-
-                #enter_sim_to_train.handle_event(event)
-                #simulation_name = enter_sim_to_train.text
-
-                # timesteps = [r[0] for r in results]
-                # infected = [r[1] for r in results]
-                # print(timesteps, infected)
-                #
-                # graph_surface = create_graph_surface(timesteps, infected)
-                # screen.blit(graph_surface, (50, 50))
     # ---------------- PAUSE PAGE ----------------
             elif current_page == 'pause_page':
                 for button in pause_page_buttons_arr:
@@ -1561,14 +1561,18 @@ while running:
         infected = [r[1] for r in results]
         dead = [r[2] for r in results]
         immune = [r[3] for r in results]
+
+        #save_graph_pdf(get_simulation_id_by_name(simulation_name), timesteps, infected, dead, immune)
         #print(timesteps, infected)
-        linear_regression(timesteps, infected, horizon_slider.get_value())
+        #linear_regression(timesteps, infected, horizon_slider.get_value())
         prediction = ar1_prediction(infected, horizon_slider.get_value())
         text = f"{prediction} infections in {horizon_slider.get_value()} days"
         text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
         screen.blit(text_surface, (927, 180))
         display_stats(current_simulation_id, timesteps, infected, dead, immune, screen)
         graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
+        if draw_policy == True:
+            rl.render_policy_surface(policy,screen)
         screen.blit(graph_surface, (344, 243))
     elif current_page == 'pause_page':
         draw_pause_page()

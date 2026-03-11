@@ -100,3 +100,55 @@ def create_graph_surface(simulation_id,timesteps, infected, dead, recovered, dis
     plt.close(fig)
     #Return the surface
     return surface
+
+
+def save_simulation_graph_pdf(simulation_id, filename="simulation_graph.pdf"):
+    """Save simulation graph (infected, deaths, recovered) as a PDF."""
+    # Fetch simulation results from db
+    simulation_results = get_simulation_results(simulation_id)
+    timesteps = [row[0] for row in simulation_results]
+    infected = [row[1] for row in simulation_results]
+    deaths = [row[2] for row in simulation_results]
+    recovered = [row[3] for row in simulation_results]
+
+    # Create figure and axes
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    # Plot all lines
+    ax.plot(timesteps, infected, label="Infected", color="orange")
+    ax.plot(timesteps, deaths, label="Deaths", color="red")
+    ax.plot(timesteps, recovered, label="Recovered", color="green")
+
+    # Label axes and title
+    ax.set_xlabel("Timestep")
+    ax.set_ylabel("Number of Agents")
+    ax.set_title(f"Simulation {simulation_id} Results")
+    # Add grid
+    ax.grid(True)
+    # Add key
+    ax.legend()
+    # Save to PDF
+    fig.savefig(filename, format="pdf", bbox_inches="tight")
+    plt.close(fig) #close figure
+    print(f"Graph saved as {filename}")
+
+
+def save_graph_pdf(simulation_id, timesteps, infected, dead, recovered):
+    """Save simulation graph as PDF"""
+    #create figure and axis
+    fig, ax = plt.subplots(figsize=(5.5,3.7))
+    #plot lines
+    ax.plot(timesteps, infected, label="Infected")
+    ax.plot(timesteps, dead, label="Deaths")
+    ax.plot(timesteps, recovered, label="Recovered")
+    #label axis, add title
+    ax.set_xlabel("Day")
+    ax.set_ylabel("Population")
+    ax.set_title("Virus Simulation Results")
+    #draw key
+    ax.legend()
+    ax.grid() #draw grid
+    #save figure as PDF
+    fig.savefig(f"simulation_{simulation_id}.pdf")
+    #close figure
+    plt.close(fig)
