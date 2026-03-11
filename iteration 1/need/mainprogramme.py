@@ -12,7 +12,7 @@ from databasetest import insert_test_input
 from databasetest import save_simulation, load_simulation_params, get_simulation_id_by_name, save_timestep_data, get_simulation_results, clear_simulation_results
 from summarystats import display_stats
 from zones import draw_zones,initialise_zones
-from trymatplot import create_graph_surface
+from trymatplot import create_graph_surface, save_graph_pdf
 from ml import ar1_prediction
 import reinforcementlearning as rl
 #----------initialise---------
@@ -1466,15 +1466,18 @@ while running:
 
                 #enter_sim_to_train.handle_event(event)
                 simulation_name = enter_sim_to_train.text
-                print(simulation_name)
+                #print(simulation_name)
 
                 for button in dashboard_panel_UI_arr:
                     if dashboard_panel_UI_arr[3].check_click(event):
                         current_graph = 'infected'
                     if dashboard_panel_UI_arr[4].check_click(event):
                         current_graph = 'dead'
+                        horizon = horizon_slider.get_value()
                     if dashboard_panel_UI_arr[5].check_click(event):
                         current_graph = 'all'
+                    if dashboard_panel_UI_arr[6].check_click(event):
+                        save_graph_pdf(get_simulation_id_by_name(simulation_name),timesteps, in)
                     if dashboard_panel_UI_arr[9].check_click(event):
                         print('training')
                         #simulation_name = enter_sim_to_train.text
@@ -1568,7 +1571,11 @@ while running:
         text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
         screen.blit(text_surface, (927, 180))
         display_stats(current_simulation_id, timesteps, infected, dead, immune, screen)
-        graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
+        if current_graph != 'dead':
+            graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
+        else:
+            graph_surface = create_graph_surface(current_simulation_id, timesteps, infected, dead, immune,
+                                                 current_graph, horizon_slider.get_value())
         screen.blit(graph_surface, (344, 243))
     elif current_page == 'pause_page':
         draw_pause_page()
