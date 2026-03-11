@@ -2,16 +2,16 @@ import pygame as pg
 import constants as con
 
 class TextBox:
-    def __init__(self, x, y, w, h):
-        self.rect = pg.Rect(x, y, w, h)
-        self.colour_inactive = pg.Color(con.LIGHT_BLUE)
-        self.colour_active = pg.Color(con.RED)
-        self.colour = self.colour_inactive
-        self.text = ""
-        self.active = False
-        self.error_message = ""
-        self.font = pg.font.Font(None, 36)
-        self.error_font = pg.font.Font(None, 28)
+    def __init__(self, x, y, width, height):
+        self.rect = pg.Rect(x+100, y, width, height) #rectangle to type into
+        self.colour_inactive = pg.Color(con.LIGHT_BLUE) #colour state
+        self.colour_active = pg.Color(con.RED) #colour state
+        self.colour = self.colour_inactive #initial state of colour
+        self.text = "" #initial user text
+        self.active = False #current state
+        self.error_message = "" #validate input
+        self.font = con.FONT_MEDIUM #medium size
+        self.error_font = con.FONT_MEDIUM
 
     def handle_event(self, event):
         if event.type == pg.MOUSEBUTTONDOWN:
@@ -40,8 +40,8 @@ class TextBox:
             #self.text = ""  # Clear only if valid
 
     def draw(self, surface):
-        txt_surface = self.font.render(self.text, True, (0, 0, 0))
-        surface.blit(txt_surface, (self.rect.x + 5, self.rect.y + 5))
+        txt_surface = self.font.render(self.text, True, con.BLACK)
+        surface.blit(txt_surface, (self.rect.x + 25, self.rect.y + 5))
         pg.draw.rect(surface, self.colour, self.rect, 2)
         label = self.font.render('enter name of virus:', True, (con.BLACK))
         surface.blit(label, (self.rect.x, self.rect.y - 60))

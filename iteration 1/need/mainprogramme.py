@@ -101,19 +101,9 @@ current_graph = 'infected'
 Q = rl.init_q_table()
 draw_policy = False
 #---------------------------------------------------------------------------------------------------------
-virus_name_box = textbox.TextBox(
-    x=con.WIDTH//2 -200,
-    y=con.HEIGHT -60 ,
-    w=400,
-    h=50
-)
+virus_name_box = textbox.TextBox(x=con.WIDTH // 2 - 200, y=con.HEIGHT - 60, width=400, height=50)
 
-load_virus_box = textbox.TextBox(
-    x=con.WIDTH//2 -200,
-    y=con.HEIGHT -60 ,
-    w=400,
-    h=50
-)
+load_virus_box = textbox.TextBox(x=con.WIDTH // 2 - 200, y=con.HEIGHT - 60, width=250, height=50)
 
 
 launch_button_size = 200
@@ -868,12 +858,7 @@ Button('''DOWNLOAD GRAPHS
 Button('Train model',(925-84),623,84,31,screen,con.RED)
 ]
 
-enter_sim_to_train = textbox.TextBox(
-    x=con.WIDTH//2 -200,
-    y=con.HEIGHT -60 ,
-    w=400,
-    h=50
-)
+enter_sim_to_train = textbox.TextBox(x=con.WIDTH // 2 - 200, y=con.HEIGHT - 60, width=400, height=50)
 
 
 def draw_dashboard_page():

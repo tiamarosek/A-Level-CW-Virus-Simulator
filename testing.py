@@ -545,12 +545,7 @@ Button('''DOWNLOAD GRAPHS
 Button('Train model',(con.WIDTH//2 -200),(219+200),84,31,screen,con.RED)
 ]
 
-enter_sim_to_train = textbox.TextBox(
-    x=con.WIDTH//2 -200,
-    y=con.HEIGHT -60 ,
-    w=400,
-    h=50
-)
+enter_sim_to_train = textbox.TextBox(x=con.WIDTH // 2 - 200, y=con.HEIGHT - 60, width=400, height=50)
 
 
 
