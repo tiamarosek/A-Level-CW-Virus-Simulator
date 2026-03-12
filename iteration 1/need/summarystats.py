@@ -35,7 +35,10 @@ def display_stats(simulation_id,timesteps, infected, dead, recovered,screen ):
     after = growth_rates[intervention_end:]
 
     avg_before = sum(before) / len(before)
-    avg_after = sum(after) / len(after)
+    if len(after) > 0:
+        avg_after = sum(after) / len(after)
+    else:
+        avg_after = sum(after)
 
     stats = [
         f"Peak infected: {int(peak_value)}",

@@ -40,8 +40,11 @@ class TextBox:
             #self.text = ""  # Clear only if valid
 
     def draw(self, surface):
+        #create pygame surface
         txt_surface = self.font.render(self.text, True, con.BLACK)
+        #display surface
         surface.blit(txt_surface, (self.rect.x + 25, self.rect.y + 5))
+        #draw rectangle and label, then display
         pg.draw.rect(surface, self.colour, self.rect, 2)
         label = self.font.render('enter name of virus:', True, (con.BLACK))
         surface.blit(label, (self.rect.x, self.rect.y - 60))
