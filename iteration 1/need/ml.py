@@ -2,7 +2,7 @@
 from sklearn.linear_model import LinearRegression
 import numpy as np
 
-def ar1_prediction(infected, horizon):
+def ar1_prediction(infected, horizon, population_size):
     """Simple AR(1) model to forecast infections"""
 
     # initialise variables used to estimate the AR(1) coefficient (phi)
@@ -28,6 +28,9 @@ def ar1_prediction(infected, horizon):
     for _ in range(horizon):
         # each future value depends on the previous predicted value
         prediction = phi * prediction
+
+    # ensure prediction cannot exceed population size
+    prediction = min(prediction, population_size)
 
     #return to program
     return round(prediction)

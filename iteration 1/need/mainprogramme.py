@@ -846,7 +846,7 @@ def draw_historical_page():
 #---------------------UI elements for dashboard ------------
 dashboard_panel_UI_arr = [
     Button(' ',27,110,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True,font_size=con.FONT_EXTRA_SMALL),
-Button('AI FINDINGS',925,125,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
+Button(' ',925,125,244,566,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('INTERACTIVE GRAPH',344,243,512,213,screen,con.PANEL_COLOUR,enabled=False,no_hover=True),
 Button('Infections',323,137,157,54,screen,con.PANEL_COLOUR),
 Button('Deaths',520,137,157,54,screen,con.PANEL_COLOUR),
@@ -1550,7 +1550,7 @@ while running:
         #save_graph_pdf(get_simulation_id_by_name(simulation_name), timesteps, infected, dead, immune)
         #print(timesteps, infected)
         #linear_regression(timesteps, infected, horizon_slider.get_value())
-        prediction = ar1_prediction(infected, horizon_slider.get_value())
+        prediction = ar1_prediction(infected, horizon_slider.get_value(), population_size)
         text = f"{prediction} infections in {horizon_slider.get_value()} days"
         text_surface = con.FONT_SMALL.render(text, True, con.WHITE)
         screen.blit(text_surface, (927, 180))
@@ -1558,6 +1558,7 @@ while running:
         graph_surface = create_graph_surface(current_simulation_id,timesteps, infected, dead, immune, current_graph)
         if draw_policy == True:
             rl.render_policy_surface(policy,screen)
+
         screen.blit(graph_surface, (344, 243))
     elif current_page == 'pause_page':
         draw_pause_page()

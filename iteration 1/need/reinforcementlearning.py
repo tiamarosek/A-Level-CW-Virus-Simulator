@@ -165,23 +165,26 @@ import pygame as pg
 
 def render_policy_surface(policy, screen, start_pos=(927, 280), line_height=25):
     """Convert Q-learning into a Pygame surface."""
+
+    #labels for each state
     infection_labels = ["Low", "Medium", "High"]
     growth_labels = ["Decreasing", "Stable", "Increasing"]
     days_labels = ["0", "1", "2", "3", "4", "5+"]
+    #action descriptions
     action_labels = {0: "No intervention", 1: "Lockdown"}
 
-    x, y = start_pos
-    font = con.FONT_SMALL
-    # Draw header
+    x, y = start_pos #where to draw policies on screen
+    font = con.FONT_SMALL #font to use
+    # Draw header line
     header = f"{'Infection':<10} {'Growth':<10} {'Days':<5} Action"
     screen.blit(font.render(header, True, con.WHITE), (x, y))
     y += line_height
     screen.blit(font.render("-" * 40, True, con.WHITE), (x, y))
     y += line_height
 
-    # Draw only lockdown lines
+    #  Filter the output to only show states where the action is lockdown
     lockdown_states = [(state, action) for state, action in sorted(policy.items()) if action == 1]
-
+    #Draw each lockdown state in red
     for state, action in lockdown_states:
         infection_state, growth_state, days_state = state
         infection_str = infection_labels[infection_state]
@@ -189,6 +192,38 @@ def render_policy_surface(policy, screen, start_pos=(927, 280), line_height=25):
         days_str = days_labels[days_state]
         action_str = action_labels[action]
 
+        # Format the line and align columns
         line = f"{infection_str:<10} {growth_str:<10} {days_str:<5} {action_str}"
         screen.blit(font.render(line, True, (255, 0, 0)), (x, y))  # red for lockdown
         y += line_height
+
+Q = init_q_table()
+print("Number of states in Q-table:", len(Q))
+print("Sample entries from Q-table:")
+for i, (state, actions) in enumerate(Q.items()):
+    if i < 5:  # print first 5 states for sample
+        print(state, "->", actions)
+
+
+population = 100
+test_data = [
+    (5, -10),  # infected, growth
+    (20, 0),
+    (40, 10)
+]
+
+for infected, growth in test_data:
+    state = get_state(infected, population, growth, timestep=0, lockdown_end_day=0)
+    print(f"Infected: {infected}, Growth: {growth} -> State: {state}")
+
+reward_tests = [
+    (50, 0),
+    (50, 100),
+    (10, 0)
+]
+
+for infected, cost in reward_tests:
+    reward = calculate_reward(infected, cost)
+    print(f"Infected: {infected}, Cost: {cost} -> Reward: {reward}")
+
+
