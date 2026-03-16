@@ -198,32 +198,5 @@ def render_policy_surface(policy, screen, start_pos=(927, 280), line_height=25):
         y += line_height
 
 Q = init_q_table()
-print("Number of states in Q-table:", len(Q))
-print("Sample entries from Q-table:")
-for i, (state, actions) in enumerate(Q.items()):
-    if i < 5:  # print first 5 states for sample
-        print(state, "->", actions)
-
-
-population = 100
-test_data = [
-    (5, -10),  # infected, growth
-    (20, 0),
-    (40, 10)
-]
-
-for infected, growth in test_data:
-    state = get_state(infected, population, growth, timestep=0, lockdown_end_day=0)
-    print(f"Infected: {infected}, Growth: {growth} -> State: {state}")
-
-reward_tests = [
-    (50, 0),
-    (50, 100),
-    (10, 0)
-]
-
-for infected, cost in reward_tests:
-    reward = calculate_reward(infected, cost)
-    print(f"Infected: {infected}, Cost: {cost} -> Reward: {reward}")
 
 
